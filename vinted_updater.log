@@ -1009,3 +1009,234 @@ playwright._impl._errors.Error: Locator.wait_for: state: expected one of (attach
 23:04:57 - INFO - Relatório salvo em results_20251218_230457.json
 23:04:57 - INFO - Desconectado do navegador (sessão mantida).
 23:04:57 - INFO - Processo finalizado.
+23:07:25 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+23:07:26 - INFO - DEBUG: Iniciando browser chrome (headless=False)
+23:07:28 - INFO - Navegador chrome inicializado.
+23:07:28 - INFO - Verificando estado da sessão...
+23:07:32 - INFO - Sessão válida encontrada! Login pulado.
+23:07:32 - INFO - Buscando últimos 2 itens...
+23:07:36 - WARNING - Nenhum item encontrado.
+23:07:37 - INFO - Navegador fechado.
+23:07:37 - INFO - Processo finalizado.
+23:39:36 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+23:39:37 - INFO - DEBUG: Iniciando browser edge (headless=False)
+23:39:38 - INFO - Navegador edge inicializado.
+23:39:38 - INFO - Iniciando fluxo de login...
+23:39:58 - INFO - Verificando estado da sessão...
+23:39:59 - INFO - Sessão válida encontrada! Login pulado.
+23:39:59 - INFO - Buscando últimos 2 itens...
+23:40:03 - WARNING - Nenhum item encontrado.
+23:40:03 - INFO - Navegador fechado.
+23:40:03 - INFO - Processo finalizado.
+23:42:45 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+23:42:46 - INFO - DEBUG: Iniciando browser edge (headless=False)
+23:42:47 - INFO - Navegador edge inicializado.
+23:42:47 - INFO - Iniciando fluxo de login...
+23:43:00 - INFO - Verificando estado da sessão...
+23:43:02 - INFO - Sessão válida encontrada! Login pulado.
+23:43:02 - INFO - Buscando últimos 2 itens...
+23:43:06 - WARNING - Nenhum item encontrado.
+23:43:06 - INFO - Navegador fechado.
+23:43:06 - INFO - Processo finalizado.
+23:48:59 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+23:49:00 - INFO - DEBUG: Iniciando browser edge (headless=False)
+23:49:01 - INFO - Navegador edge inicializado.
+23:49:01 - INFO - Iniciando fluxo de login...
+23:49:17 - INFO - Verificando estado da sessão...
+23:49:18 - INFO - Sessão válida encontrada! Login pulado.
+23:49:18 - INFO - Buscando últimos 2 itens...
+23:49:21 - WARNING - Nenhum item encontrado.
+23:49:22 - INFO - Navegador fechado.
+23:49:22 - INFO - Processo finalizado.
+00:02:36 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+00:02:37 - INFO - DEBUG: Iniciando browser chrome (headless=False)
+00:02:39 - INFO - Navegador chrome inicializado.
+00:02:39 - INFO - Iniciando fluxo de login...
+00:02:49 - INFO - Verificando a presença de modais iniciais...
+00:03:07 - INFO - Verificando estado da sessão...
+00:03:08 - INFO - Sessão válida encontrada! Login pulado.
+00:03:08 - INFO - Buscando últimos 3 itens...
+00:03:12 - WARNING - Nenhum item encontrado.
+00:03:12 - INFO - Navegador fechado.
+00:03:12 - INFO - Processo finalizado.
+00:03:15 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+00:03:16 - INFO - DEBUG: Iniciando browser chrome (headless=False)
+00:03:18 - INFO - Navegador chrome inicializado.
+00:03:18 - INFO - Iniciando fluxo de login...
+00:03:21 - INFO - Verificando a presença de modais iniciais...
+00:03:39 - INFO - Verificando estado da sessão...
+00:03:40 - INFO - Sessão válida encontrada! Login pulado.
+00:03:40 - INFO - Buscando últimos 3 itens...
+00:03:44 - WARNING - Nenhum item encontrado.
+00:03:45 - INFO - Navegador fechado.
+00:03:45 - INFO - Processo finalizado.
+00:04:09 - INFO - Modo Conexão: Certifique-se de iniciar o navegador com '--remote-debugging-port=9222'
+00:25:05 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+00:25:06 - INFO - DEBUG: Iniciando browser chrome (headless=False)
+00:25:07 - INFO - Navegador chrome inicializado.
+00:25:07 - INFO - Iniciando fluxo de login...
+00:25:10 - INFO - Verificando a presença de modais iniciais...
+00:25:29 - INFO - Verificando estado da sessão...
+00:25:29 - INFO - Sessão válida encontrada! Login pulado.
+00:25:29 - INFO - Buscando últimos 3 itens...
+00:25:32 - WARNING - Nenhum item encontrado.
+00:25:33 - INFO - Navegador fechado.
+00:25:33 - INFO - Processo finalizado.
+00:25:38 - INFO - Modo Conexão: Certifique-se de iniciar o navegador com '--remote-debugging-port=9222'
+08:41:16 - INFO - Modo Conexão: Certifique-se de iniciar o navegador com '--remote-debugging-port=9222'
+08:41:19 - INFO - Conectando a navegador existente em http://localhost:9222...
+08:41:22 - INFO - Conectado ao navegador com sucesso!
+08:41:22 - INFO - Desconectado do navegador (sessão mantida).
+08:41:22 - INFO - 4 abas encontradas.
+08:41:46 - INFO - Iniciando em modo remoto na porta 9222
+08:41:46 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+08:41:47 - INFO - Conectando a navegador existente em http://localhost:9222...
+08:41:50 - INFO - Conectado ao navegador com sucesso!
+08:41:50 - INFO - Aba ativa selecionada: https://www.vinted.fr/member/203661766
+08:41:50 - INFO - Modo remoto: assumindo sessão logada e perfil aberto.
+08:41:50 - INFO - Itens encontrados no perfil atual: 10
+08:41:50 - INFO - Intervalo selecionado: 5..10 (6 itens)
+08:41:50 - INFO - --- Item 1/6 ---
+08:41:50 - INFO - Processando: Item 7785779372...
+08:41:51 - ERROR - ✗ Falha crítica em Item 7785779372
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\Projetos\vinted-price-updater\src\core\updater.py", line 473, in update_item_price
+    await self.handle_initial_modals()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'VintedPriceUpdater' object has no attribute 'handle_initial_modals'
+08:41:53 - INFO - --- Item 2/6 ---
+08:41:53 - INFO - Processando: Item 7785515511...
+08:41:54 - ERROR - ✗ Falha crítica em Item 7785515511
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\Projetos\vinted-price-updater\src\core\updater.py", line 473, in update_item_price
+    await self.handle_initial_modals()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'VintedPriceUpdater' object has no attribute 'handle_initial_modals'
+08:41:56 - INFO - --- Item 3/6 ---
+08:41:56 - INFO - Processando: Item 7785459334...
+08:41:58 - ERROR - ✗ Falha crítica em Item 7785459334
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\Projetos\vinted-price-updater\src\core\updater.py", line 473, in update_item_price
+    await self.handle_initial_modals()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'VintedPriceUpdater' object has no attribute 'handle_initial_modals'
+08:42:00 - INFO - --- Item 4/6 ---
+08:42:00 - INFO - Processando: Item 7784269132...
+08:42:01 - ERROR - ✗ Falha crítica em Item 7784269132
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\Projetos\vinted-price-updater\src\core\updater.py", line 473, in update_item_price
+    await self.handle_initial_modals()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'VintedPriceUpdater' object has no attribute 'handle_initial_modals'
+08:42:03 - INFO - --- Item 5/6 ---
+08:42:03 - INFO - Processando: Item 7783575355...
+08:42:04 - ERROR - ✗ Falha crítica em Item 7783575355
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\Projetos\vinted-price-updater\src\core\updater.py", line 473, in update_item_price
+    await self.handle_initial_modals()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'VintedPriceUpdater' object has no attribute 'handle_initial_modals'
+08:42:06 - INFO - --- Item 6/6 ---
+08:42:06 - INFO - Processando: Item 7781215567...
+08:42:08 - ERROR - ✗ Falha crítica em Item 7781215567
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\Projetos\vinted-price-updater\src\core\updater.py", line 473, in update_item_price
+    await self.handle_initial_modals()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'VintedPriceUpdater' object has no attribute 'handle_initial_modals'
+08:42:08 - INFO - Relatório salvo em results_20251219_084208.json
+08:42:08 - INFO - Desconectado do navegador (sessão mantida).
+08:42:08 - INFO - Processo finalizado.
+08:47:08 - INFO - Modo Conexão: Certifique-se de iniciar o navegador com '--remote-debugging-port=9222'
+08:47:33 - INFO - Conectando a navegador existente em http://localhost:9222...
+08:47:36 - INFO - Conectado ao navegador com sucesso!
+08:47:36 - INFO - Desconectado do navegador (sessão mantida).
+08:47:36 - INFO - 4 abas encontradas.
+08:50:55 - INFO - Conectando a navegador existente em http://localhost:9222...
+08:50:58 - INFO - Conectado ao navegador com sucesso!
+08:50:59 - INFO - Desconectado do navegador (sessão mantida).
+08:50:59 - INFO - 4 abas encontradas.
+08:51:24 - INFO - Conectando a navegador existente em http://localhost:9222...
+08:51:27 - INFO - Conectado ao navegador com sucesso!
+08:51:27 - INFO - Desconectado do navegador (sessão mantida).
+08:51:27 - INFO - 4 abas encontradas.
+08:51:36 - INFO - Iniciando em modo remoto na porta 9222
+08:51:36 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+08:51:37 - INFO - Conectando a navegador existente em http://localhost:9222...
+08:51:40 - INFO - Conectado ao navegador com sucesso!
+08:51:40 - INFO - Aba ativa selecionada: https://www.perplexity.ai/b/home
+08:51:40 - INFO - Modo remoto: Verificando página atual: https://www.perplexity.ai/b/home
+08:51:40 - INFO - Verificando estado da sessão...
+08:51:47 - INFO - Sessão válida encontrada! Login pulado.
+08:51:47 - WARNING - Nenhum link de item encontrado na página atual.
+08:51:47 - WARNING - Nenhum item encontrado.
+08:51:47 - INFO - Desconectado do navegador (sessão mantida).
+08:51:47 - INFO - Processo finalizado.
+08:52:09 - INFO - Conectando a navegador existente em http://localhost:9222...
+08:52:12 - INFO - Conectado ao navegador com sucesso!
+08:52:12 - INFO - Desconectado do navegador (sessão mantida).
+08:52:12 - INFO - 4 abas encontradas.
+08:52:23 - INFO - Iniciando em modo remoto na porta 9222
+08:52:23 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+08:52:24 - INFO - Conectando a navegador existente em http://localhost:9222...
+08:52:27 - INFO - Conectado ao navegador com sucesso!
+08:52:27 - INFO - Aba ativa selecionada: https://www.vinted.fr/member/203661766
+08:52:27 - INFO - Modo remoto: assumindo sessão logada e perfil aberto.
+08:52:27 - INFO - Itens encontrados no perfil atual: 9
+08:52:27 - INFO - Intervalo selecionado: 5..9 (5 itens)
+08:52:27 - INFO - --- Item 1/5 ---
+08:52:27 - INFO - Processando: Item 7785779372...
+08:52:35 - INFO - Alterando preço: €19.8 -> €19.77
+08:52:50 - ERROR - ✗ Timeout ao esperar confirmação de salvamento para Item 7785779372
+08:52:52 - INFO - --- Item 2/5 ---
+08:52:52 - INFO - Processando: Item 7785515511...
+08:53:00 - INFO - Alterando preço: €18.8 -> €18.77
+08:53:15 - ERROR - ✗ Timeout ao esperar confirmação de salvamento para Item 7785515511
+08:53:17 - INFO - --- Item 3/5 ---
+08:53:17 - INFO - Processando: Item 7785459334...
+08:53:25 - INFO - Alterando preço: €18.8 -> €18.77
+08:53:40 - ERROR - ✗ Timeout ao esperar confirmação de salvamento para Item 7785459334
+08:53:42 - INFO - --- Item 4/5 ---
+08:53:42 - INFO - Processando: Item 7784269132...
+08:53:51 - INFO - Alterando preço: €49.9 -> €49.87
+08:54:06 - ERROR - ✗ Timeout ao esperar confirmação de salvamento para Item 7784269132
+08:54:08 - INFO - --- Item 5/5 ---
+08:54:08 - INFO - Processando: Item 7783575355...
+08:54:16 - INFO - Alterando preço: €6.4 -> €6.37
+08:54:31 - ERROR - ✗ Timeout ao esperar confirmação de salvamento para Item 7783575355
+08:54:31 - INFO - Relatório salvo em results_20251219_085431.json
+08:54:31 - INFO - Desconectado do navegador (sessão mantida).
+08:54:31 - INFO - Processo finalizado.
+08:56:20 - INFO - Iniciando em modo remoto na porta 9222
+08:56:20 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+08:56:21 - INFO - Conectando a navegador existente em http://localhost:9222...
+08:56:24 - INFO - Conectado ao navegador com sucesso!
+08:56:24 - INFO - Aba ativa selecionada: https://www.vinted.fr/member/203661766
+08:56:24 - INFO - Modo remoto: assumindo sessão logada e perfil aberto.
+08:56:24 - INFO - Itens encontrados no perfil atual: 20
+08:56:24 - ERROR - Intervalo inválido: O índice final está fora do tamanho da lista de itens.
+08:56:24 - INFO - Desconectado do navegador (sessão mantida).
+08:56:24 - INFO - Processo finalizado.
+08:57:15 - INFO - Iniciando em modo remoto na porta 9222
+08:57:15 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+08:57:16 - INFO - Conectando a navegador existente em http://localhost:9222...
+08:57:19 - INFO - Conectado ao navegador com sucesso!
+08:57:19 - INFO - Aba ativa selecionada: https://www.vinted.fr/member/203661766
+08:57:19 - INFO - Modo remoto: assumindo sessão logada e perfil aberto.
+08:57:19 - INFO - Itens encontrados no perfil atual: 17
+08:57:19 - INFO - Intervalo selecionado: 15..17 (3 itens)
+08:57:19 - INFO - --- Item 1/3 ---
+08:57:19 - INFO - Processando: Item 7776861468...
+08:57:27 - INFO - Alterando preço: €42.0 -> €41.97
+08:57:42 - ERROR - ✗ Timeout ao esperar confirmação de salvamento para Item 7776861468
+08:57:44 - INFO - --- Item 2/3 ---
+08:57:44 - INFO - Processando: Item 7775581641...
+08:57:52 - INFO - Alterando preço: €20.0 -> €19.97
+08:58:07 - ERROR - ✗ Timeout ao esperar confirmação de salvamento para Item 7775581641
+08:58:09 - INFO - --- Item 3/3 ---
+08:58:09 - INFO - Processando: Item 7775492246...
+08:58:17 - INFO - Alterando preço: €8.0 -> €7.97
+08:58:32 - ERROR - ✗ Timeout ao esperar confirmação de salvamento para Item 7775492246
+08:58:32 - INFO - Relatório salvo em results_20251219_085832.json
+08:58:32 - INFO - Desconectado do navegador (sessão mantida).
+08:58:32 - INFO - Processo finalizado.

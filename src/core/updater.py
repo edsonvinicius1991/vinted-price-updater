@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import os
 import re
 import urllib.request
 import urllib.error
@@ -47,11 +48,14 @@ class VintedPriceUpdater:
         self.context: Optional[BrowserContext] = None
         self.page: Optional[Page] = None
         self.items: List[VintedItem] = []
+        self.last_results_file: Optional[str] = None
+        self._lock_fd: Optional[int] = None
         
         self.results = {
             'success': [],
             'failed': [],
-            'skipped': []
+            'skipped': [],
+            'audit': [],
         }
 
     async def _check_stop(self) -> bool:
@@ -60,6 +64,102 @@ class VintedPriceUpdater:
             self.logger.warning("Operação interrompida pelo usuário.")
             return True
         return False
+
+    def _acquire_run_lock(self) -> bool:
+        lock_path = "vinted_updater.lock"
+        try:
+            self._lock_fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_RDWR)
+            os.write(self._lock_fd, str(os.getpid()).encode("utf-8"))
+            return True
+        except FileExistsError:
+            return False
+
+    def _release_run_lock(self) -> None:
+        lock_path = "vinted_updater.lock"
+        try:
+            if self._lock_fd is not None:
+                os.close(self._lock_fd)
+        except Exception:
+            pass
+        self._lock_fd = None
+        try:
+            if os.path.exists(lock_path):
+                os.remove(lock_path)
+        except Exception:
+            pass
+
+    def _slice_items_by_range(self, items: List[VintedItem], start_index: int, end_index: int) -> List[VintedItem]:
+        if start_index < 1 or end_index < 1:
+            raise ValueError("Os índices do intervalo devem ser >= 1.")
+        if start_index > end_index:
+            raise ValueError("O índice inicial deve ser menor ou igual ao índice final.")
+        if end_index > len(items):
+            raise IndexError("O índice final está fora do tamanho da lista de itens.")
+        return items[start_index - 1 : end_index]
+
+    async def handle_initial_modals(self) -> None:
+        if not self.page:
+            return
+
+        page = self.page
+
+        cookie_selectors = [
+            "button#onetrust-accept-btn-handler",
+            "button:has-text('Accepter')",
+            "button:has-text('Accept')",
+        ]
+
+        for selector in cookie_selectors:
+            locator = page.locator(selector).first
+            try:
+                await locator.wait_for(state="visible", timeout=1500)
+            except Exception:
+                continue
+            try:
+                await locator.click(timeout=1500)
+                await page.wait_for_timeout(250)
+            except Exception:
+                pass
+            break
+
+        localization_submit = page.locator('button[data-testid="localization-modal-submit"]').first
+        try:
+            await localization_submit.wait_for(state="visible", timeout=1500)
+        except Exception:
+            return
+
+        try:
+            if not await localization_submit.is_enabled():
+                country_selectors = [
+                    'div[data-testid="localization-modal-country-select"]',
+                    'button[data-testid="localization-modal-country-select"]',
+                    '[data-testid="localization-modal-country-select"]',
+                ]
+                for selector in country_selectors:
+                    country = page.locator(selector).first
+                    try:
+                        await country.wait_for(state="visible", timeout=1000)
+                        await country.click(timeout=1000)
+                        option_fr = page.get_by_role("option", name=re.compile(r"^france$", re.I)).first
+                        try:
+                            await option_fr.wait_for(state="visible", timeout=1000)
+                            await option_fr.click(timeout=1000)
+                        except Exception:
+                            first_opt = page.get_by_role("option").first
+                            try:
+                                await first_opt.wait_for(state="visible", timeout=1000)
+                                await first_opt.click(timeout=1000)
+                            except Exception:
+                                pass
+                        await page.wait_for_timeout(250)
+                        break
+                    except Exception:
+                        continue
+
+            await localization_submit.click(timeout=1500)
+            await page.wait_for_timeout(250)
+        except Exception:
+            pass
 
     async def init_browser(self):
         """Inicializa o navegador Playwright (Launch ou Connect)."""
@@ -434,6 +534,7 @@ class VintedPriceUpdater:
 
             edit_url = f"https://www.vinted.fr/items/{item.item_id}/edit"
             await self.page.goto(edit_url, wait_until="domcontentloaded")
+            await self.handle_initial_modals()
 
             if "/login" in (self.page.url or ""):
                 self.logger.error(f"Sem permissão para editar (redirecionado para login): {item.title}")
@@ -458,7 +559,14 @@ class VintedPriceUpdater:
             formatted_price = f"{new_price:.2f}".replace(".", ",")
 
             await price_input.click()
-            await price_input.fill("")
+            try:
+                await self.page.keyboard.press("Control+A")
+            except Exception:
+                try:
+                    await self.page.keyboard.press("Meta+A")
+                except Exception:
+                    pass
+            await self.page.keyboard.press("Backspace")
             await price_input.type(formatted_price, delay=50)
             await price_input.press("Tab")
 
@@ -477,22 +585,39 @@ class VintedPriceUpdater:
             await validate_button.click(timeout=15000)
 
             try:
-                await self.page.wait_for_url(f"**/items/{item.item_id}*", timeout=15000)
+                await self.page.wait_for_url(
+                    lambda url: f"/items/{item.item_id}" in url and "/edit" not in url,
+                    timeout=15000,
+                )
                 self.logger.info(f"✓ Salvo com sucesso: {item.title}")
             except Exception:
                 self.logger.error(f"✗ Timeout ao esperar confirmação de salvamento para {item.title}")
                 return False
 
             self.results["success"].append({"title": item.title, "old": current_price, "new": new_price})
+            self.results["audit"].append(
+                {
+                    "timestamp": datetime.utcnow().isoformat(timespec="seconds") + "Z",
+                    "user": self.email or "remote",
+                    "item_id": item.item_id,
+                    "title": item.title,
+                    "old": current_price,
+                    "new": new_price,
+                }
+            )
             return True
         except Exception as e:
             self.logger.exception(f"✗ Falha crítica em {item.title}")
             self.results["failed"].append({"title": item.title, "error": str(e)})
             return False
 
-    async def run(self, limit: int):
+    async def run(self, limit: int, start_index: int = 1, end_index: Optional[int] = None):
         """Fluxo principal de execução."""
         try:
+            if not self._acquire_run_lock():
+                self.logger.error("Já existe uma execução em andamento (lock ativo). Finalize a outra execução e tente novamente.")
+                return
+
             await self.init_browser()
             if self.remote_debugging_port and self.active_tab_url:
                 selected = await self.set_active_page_by_url(self.active_tab_url)
@@ -505,16 +630,27 @@ class VintedPriceUpdater:
                 return
 
             if self.remote_debugging_port and self.page and "/member/" in (self.page.url or ""):
-                items = await self.fetch_items_from_profile_page(limit)
+                fetch_limit = max(limit, end_index or limit)
+                items = await self.fetch_items_from_profile_page(fetch_limit)
             else:
-                items = await self.fetch_items(limit)
+                fetch_limit = max(limit, end_index or limit)
+                items = await self.fetch_items(fetch_limit)
 
             if not items:
                 self.logger.warning("Nenhum item encontrado.")
                 return
 
-            total = len(items)
-            for i, item in enumerate(items, 1):
+            try:
+                effective_end = end_index or len(items)
+                selected_items = self._slice_items_by_range(items, start_index, effective_end)
+            except Exception as e:
+                self.logger.error(f"Intervalo inválido: {e}")
+                return
+
+            total = len(selected_items)
+            self.logger.info(f"Intervalo selecionado: {start_index}..{(end_index or len(items))} ({total} itens)")
+
+            for i, item in enumerate(selected_items, 1):
                 if await self._check_stop(): break
                 
                 self.logger.info(f"--- Item {i}/{total} ---")
@@ -530,6 +666,7 @@ class VintedPriceUpdater:
             self.logger.error(f"Erro crítico no processo: {e}")
         finally:
             await self.close_browser()
+            self._release_run_lock()
             self.logger.info("Processo finalizado.")
 
     def save_results(self):
@@ -539,5 +676,6 @@ class VintedPriceUpdater:
             with open(filename, 'w', encoding='utf-8') as f:
                 json.dump(self.results, f, indent=2, ensure_ascii=False)
             self.logger.info(f"Relatório salvo em {filename}")
+            self.last_results_file = filename
         except Exception as e:
             self.logger.error(f"Erro ao salvar relatório: {e}")

@@ -1,0 +1,31 @@
+{
+  "success": [],
+  "failed": [
+    {
+      "title": "Item 7785779372",
+      "error": "'VintedPriceUpdater' object has no attribute 'handle_initial_modals'"
+    },
+    {
+      "title": "Item 7785515511",
+      "error": "'VintedPriceUpdater' object has no attribute 'handle_initial_modals'"
+    },
+    {
+      "title": "Item 7785459334",
+      "error": "'VintedPriceUpdater' object has no attribute 'handle_initial_modals'"
+    },
+    {
+      "title": "Item 7784269132",
+      "error": "'VintedPriceUpdater' object has no attribute 'handle_initial_modals'"
+    },
+    {
+      "title": "Item 7783575355",
+      "error": "'VintedPriceUpdater' object has no attribute 'handle_initial_modals'"
+    },
+    {
+      "title": "Item 7781215567",
+      "error": "'VintedPriceUpdater' object has no attribute 'handle_initial_modals'"
+    }
+  ],
+  "skipped": [],
+  "audit": []
+}
