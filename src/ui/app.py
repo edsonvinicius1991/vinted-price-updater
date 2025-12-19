@@ -132,7 +132,8 @@ class VintedApp(ctk.CTk):
         self.btn_scan = ctk.CTkButton(self.frame_connect, text="🔍 Buscar Abas", width=100, command=self._scan_tabs)
         self.btn_scan.pack(side="left", padx=10)
         
-        self.combo_tabs = ctk.CTkComboBox(self.frame_connect, width=300, values=[])
+        self.combo_tabs = ctk.CTkComboBox(self.frame_connect, width=300, values=["Nenhuma aba ativa identificada"])
+        self.combo_tabs.set("Nenhuma aba ativa identificada")
         self.combo_tabs.pack(side="left", padx=5, fill="x", expand=True)
 
         # --- Frame de Ações ---
@@ -175,7 +176,8 @@ class VintedApp(ctk.CTk):
             self.frame_connect.grid_remove()
             self.frame_auth.pack(pady=10, padx=10, fill="x", before=self.frame_config)
             self.remote_tabs = []
-            self.combo_tabs.configure(values=[])
+            self.combo_tabs.configure(values=["Nenhuma aba ativa identificada"])
+            self.combo_tabs.set("Nenhuma aba ativa identificada")
             self.btn_start.configure(state="normal")
 
     def _scan_tabs(self):
@@ -215,6 +217,8 @@ class VintedApp(ctk.CTk):
                     self.logger.info(f"{len(tabs)} abas encontradas.")
                 else:
                     self.remote_tabs = []
+                    self.after(0, lambda: self.combo_tabs.configure(values=["Nenhuma aba ativa identificada"]))
+                    self.after(0, lambda: self.combo_tabs.set("Nenhuma aba ativa identificada"))
                     self.logger.warning("Nenhuma aba encontrada ou erro na conexão.")
 
             threading.Thread(target=run_scan, daemon=True).start()

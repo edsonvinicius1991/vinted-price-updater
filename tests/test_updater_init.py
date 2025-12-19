@@ -53,5 +53,13 @@ class TestVintedPriceUpdaterInit(unittest.TestCase):
         self.assertTrue(hasattr(updater, "handle_initial_modals"))
         self.assertTrue(inspect.iscoroutinefunction(updater.handle_initial_modals))
 
+    def test_parse_price_to_float(self):
+        updater = VintedPriceUpdater(self.email, self.password, self.mock_logger)
+        self.assertEqual(updater._parse_price_to_float("10,00"), 10.0)
+        self.assertEqual(updater._parse_price_to_float("€ 9,5"), 9.5)
+        self.assertEqual(updater._parse_price_to_float("9.99 €"), 9.99)
+        self.assertIsNone(updater._parse_price_to_float(""))
+        self.assertIsNone(updater._parse_price_to_float("abc"))
+
 if __name__ == '__main__':
     unittest.main()

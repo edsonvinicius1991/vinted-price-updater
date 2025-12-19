@@ -65,6 +65,77 @@ class VintedPriceUpdater:
             return True
         return False
 
+    def _parse_price_to_float(self, raw_value: str) -> Optional[float]:
+        text = (raw_value or "").strip()
+        if not text:
+            return None
+        text = text.replace("\u202f", " ").replace("\xa0", " ")
+        match = re.search(r"(\d+(?:[.,]\d+)?)", text)
+        if not match:
+            return None
+        try:
+            return float(match.group(1).replace(",", "."))
+        except Exception:
+            return None
+
+    async def _confirm_price_saved(
+        self,
+        item: VintedItem,
+        price_input,
+        expected_new_price: float,
+    ) -> bool:
+        if not self.page:
+            return False
+
+        page = self.page
+        redirected = False
+
+        try:
+            current_url = page.url or ""
+            # Já voltou pro perfil?
+            if "/member/" in current_url and "/items/" not in current_url:
+                self.logger.info(f"[CONFIRM] Já na página de perfil: {current_url}")
+                redirected = True
+            else:
+                self.logger.info("[CONFIRM] Aguardando redirecionamento para página de perfil...")
+                await page.wait_for_url(
+                    lambda url: "/member/" in url and "/items/" not in url,
+                    timeout=30000,
+                )
+                self.logger.info(f"[CONFIRM] Redirecionamento detectado para perfil: {page.url}")
+                redirected = True
+        except Exception as e:
+            self.logger.error(f"[CONFIRM] Falha ao aguardar redirecionamento para perfil: {e}")
+            redirected = False
+
+        # Se houve redirecionamento para o perfil e não há alerta de erro, considera sucesso
+        try:
+            alert = page.locator('div[role="alert"]').first
+            if await alert.is_visible():
+                text = (await alert.text_content()) or ""
+                if re.search(r"(erro|error|invalid|invalide|échec|echec|failed)", text, re.I):
+                    self.logger.error(f"[CONFIRM] Erro ao salvar {item.title}: {text.strip()}")
+                    return False
+        except Exception:
+            pass
+
+        if redirected:
+            self.logger.info(f"[CONFIRM] Sucesso confirmado por redirecionamento para perfil ({item.title})")
+            return True
+
+        # Fallback: ainda na página de edição, valida pelo input
+        try:
+            current_value = await price_input.input_value()
+            parsed = self._parse_price_to_float(current_value)
+            if parsed is not None and abs(parsed - expected_new_price) < 0.01:
+                self.logger.info(f"[CONFIRM] Sucesso confirmado pelo valor do input para {item.title}")
+                return True
+        except Exception as e:
+            self.logger.warning(f"[CONFIRM] Falha ao ler input de preço para {item.title}: {e}")
+
+        self.logger.error(f"[CONFIRM] Não foi possível confirmar salvamento para {item.title}")
+        return False
+
     def _acquire_run_lock(self) -> bool:
         lock_path = "vinted_updater.lock"
         try:
@@ -544,10 +615,8 @@ class VintedPriceUpdater:
             await price_input.wait_for(state="visible", timeout=15000)
 
             current_price_str = await price_input.input_value()
-            clean_price = (current_price_str or "").replace("€", "").replace(",", ".").strip()
-            try:
-                current_price = float(clean_price)
-            except Exception:
+            current_price = self._parse_price_to_float(current_price_str)
+            if current_price is None:
                 self.logger.warning(f"Preço atual inválido para {item.title}: {current_price_str}")
                 return False
 
@@ -584,14 +653,11 @@ class VintedPriceUpdater:
                 await self.page.wait_for_timeout(200)
             await validate_button.click(timeout=15000)
 
-            try:
-                await self.page.wait_for_url(
-                    lambda url: f"/items/{item.item_id}" in url and "/edit" not in url,
-                    timeout=15000,
-                )
+            saved = await self._confirm_price_saved(item=item, price_input=price_input, expected_new_price=new_price)
+            if saved:
                 self.logger.info(f"✓ Salvo com sucesso: {item.title}")
-            except Exception:
-                self.logger.error(f"✗ Timeout ao esperar confirmação de salvamento para {item.title}")
+            else:
+                self.logger.error(f"✗ Não foi possível confirmar salvamento para {item.title}")
                 return False
 
             self.results["success"].append({"title": item.title, "old": current_price, "new": new_price})
