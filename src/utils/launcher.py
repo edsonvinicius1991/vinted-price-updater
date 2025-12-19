@@ -1,9 +1,10 @@
 import os
 import subprocess
-import winreg
-import logging
 import tempfile
 import shutil
+import sys
+from dataclasses import dataclass
+from typing import Optional
 
 class BrowserLauncher:
     """Utilitário para detectar e lançar navegadores em modo debug."""
@@ -36,9 +37,19 @@ class BrowserLauncher:
         }
     }
 
+    @dataclass
+    class LaunchHandle:
+        process: subprocess.Popen
+        profile_dir: Optional[str]
+
     @staticmethod
     def get_installed_browsers():
         """Retorna dicionário com navegadores detectados e seus caminhos."""
+        if not sys.platform.startswith("win"):
+            return {}
+
+        import winreg
+
         detected = {}
         
         for name, info in BrowserLauncher.COMMON_BROWSERS.items():
@@ -66,24 +77,46 @@ class BrowserLauncher:
     @staticmethod
     def launch_browser(browser_name, browser_path, port=9222, use_temp_profile=True):
         """Lança o navegador com remote debugging ativado."""
+        if not sys.platform.startswith("win"):
+            raise RuntimeError("Lançamento automático suportado apenas no Windows.")
+
         if not os.path.exists(browser_path):
             raise FileNotFoundError(f"Executável não encontrado: {browser_path}")
 
         cmd = [browser_path, f"--remote-debugging-port={port}"]
+        cmd.append("--remote-allow-origins=*")
         
         # Adiciona flags para evitar erros de automação/CORS se necessário, mas mantendo simples
         # cmd.append("--remote-allow-origins=*") # Útil para CDP
         
+        temp_dir: Optional[str] = None
         if use_temp_profile:
-            temp_dir = os.path.join(tempfile.gettempdir(), f"vinted_updater_{browser_name}_profile")
-            # Garante diretório limpo ou existente
-            if not os.path.exists(temp_dir):
-                os.makedirs(temp_dir)
+            temp_dir = tempfile.mkdtemp(prefix=f"vinted_updater_{browser_name}_profile_")
             cmd.append(f"--user-data-dir={temp_dir}")
             # Flags para primeira execução mais limpa
             cmd.append("--no-first-run")
             cmd.append("--no-default-browser-check")
         
-        # Lança processo desanexado
-        subprocess.Popen(cmd)
-        return True
+        process = subprocess.Popen(cmd)
+        return BrowserLauncher.LaunchHandle(process=process, profile_dir=temp_dir)
+
+    @staticmethod
+    def cleanup_launch(handle: Optional["BrowserLauncher.LaunchHandle"]) -> None:
+        if not handle:
+            return
+
+        try:
+            if handle.process and handle.process.poll() is None:
+                handle.process.terminate()
+                try:
+                    handle.process.wait(timeout=5)
+                except Exception:
+                    handle.process.kill()
+        except Exception:
+            pass
+
+        if handle.profile_dir and os.path.isdir(handle.profile_dir):
+            try:
+                shutil.rmtree(handle.profile_dir, ignore_errors=True)
+            except Exception:
+                pass

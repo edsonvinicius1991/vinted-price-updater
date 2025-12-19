@@ -4,6 +4,10 @@ import asyncio
 import queue
 import logging
 from typing import Optional
+import os
+import sys
+import tempfile
+import shutil
 import urllib.request
 import urllib.error
 from tkinter import messagebox
@@ -27,12 +31,40 @@ class VintedApp(ctk.CTk):
         self.log_queue = queue.Queue()
         self.logger = setup_logger(self.log_queue)
         self.remote_tabs = []
+        self.portable_mode = os.environ.get("VINTED_PORTABLE", "").strip() == "1" or bool(getattr(sys, "frozen", False))
+        self.artifacts_dir = tempfile.mkdtemp(prefix="vinted_updater_") if self.portable_mode else None
+        self.launch_handle = None
+        self.protocol("WM_DELETE_WINDOW", self._on_close)
 
         # Layout Moderno
         self._create_widgets()
         
         # Iniciar verificação de logs
         self.after(100, self._process_logs)
+
+    def _on_close(self):
+        try:
+            self.stop_event.set()
+        except Exception:
+            pass
+
+        try:
+            BrowserLauncher.cleanup_launch(self.launch_handle)
+        except Exception:
+            pass
+        self.launch_handle = None
+
+        if self.artifacts_dir and os.path.isdir(self.artifacts_dir):
+            try:
+                shutil.rmtree(self.artifacts_dir, ignore_errors=True)
+            except Exception:
+                pass
+        self.artifacts_dir = None
+
+        try:
+            self.destroy()
+        except Exception:
+            pass
 
     def _create_widgets(self):
         # --- Frame Principal ---
@@ -63,6 +95,14 @@ class VintedApp(ctk.CTk):
         self.entry_port.insert(0, "9222")
         self.entry_port.grid(row=0, column=1, padx=5, sticky="w")
 
+        self.btn_self_test = ctk.CTkButton(
+            self.grid_connect,
+            text="✅ Verificar",
+            command=self._run_self_test,
+            width=110,
+        )
+        self.btn_self_test.grid(row=0, column=2, padx=(10, 5), sticky="e")
+
         # Seleção de Abas (Com botão de busca ao lado)
         ctk.CTkLabel(self.grid_connect, text="Selecione a aba do Vinted:").grid(row=1, column=0, columnspan=4, padx=5, pady=(10,0), sticky="w")
         
@@ -91,7 +131,7 @@ class VintedApp(ctk.CTk):
             fg_color="#3B8ED0", 
             hover_color="#36719F"
         )
-        self.btn_launch.grid(row=0, column=2, columnspan=2, padx=10, sticky="e")
+        self.btn_launch.grid(row=0, column=3, padx=10, sticky="e")
 
         # Aviso sobre navegadores
         self.lbl_browser_hint = ctk.CTkLabel(
@@ -232,7 +272,11 @@ class VintedApp(ctk.CTk):
             port = 9222
             
             try:
-                BrowserLauncher.launch_browser(name, path, port, use_temp)
+                try:
+                    BrowserLauncher.cleanup_launch(self.launch_handle)
+                except Exception:
+                    pass
+                self.launch_handle = BrowserLauncher.launch_browser(name, path, port, use_temp)
                 self.entry_port.delete(0, "end")
                 self.entry_port.insert(0, str(port))
                 messagebox.showinfo("Sucesso", f"{name} aberto na porta {port}.\n\nAgora faça login (se necessário) e clique em 'Buscar Abas'.")
@@ -261,10 +305,83 @@ class VintedApp(ctk.CTk):
     def _probe_cdp_port(self, port: int) -> bool:
         url = f"http://localhost:{port}/json/version"
         try:
-            with urllib.request.urlopen(url, timeout=0.35) as response:
+            with urllib.request.urlopen(url, timeout=1.5) as response:
                 return response.status == 200
         except Exception:
             return False
+
+    def _run_self_test(self):
+        self.btn_self_test.configure(state="disabled")
+
+        def run_test():
+            async def test():
+                from playwright.async_api import async_playwright
+
+                port_text = (self.entry_port.get() or "").strip()
+                port_val: Optional[int] = None
+                try:
+                    port_val = int(port_text) if port_text else None
+                except Exception:
+                    port_val = None
+
+                details = []
+                ok = True
+
+                try:
+                    pw = await async_playwright().start()
+                    await pw.stop()
+                    details.append("Playwright: OK")
+                except Exception as e:
+                    ok = False
+                    details.append(f"Playwright: FALHA ({e})")
+
+                if port_val is not None:
+                    if self._probe_cdp_port(port_val):
+                        updater = None
+                        try:
+                            updater = VintedPriceUpdater(
+                                email="",
+                                password="",
+                                logger=self.logger,
+                                remote_debugging_port=port_val,
+                                artifacts_dir=self.artifacts_dir,
+                                persist_results=False,
+                                persist_session=False,
+                            )
+                            await updater.init_browser()
+                            tabs = await updater.get_open_tabs()
+                            details.append(f"CDP {port_val}: OK ({len(tabs)} abas)")
+                        except Exception as e:
+                            ok = False
+                            details.append(f"CDP {port_val}: FALHA ({e})")
+                        finally:
+                            if updater:
+                                try:
+                                    await updater.close_browser()
+                                except Exception:
+                                    pass
+                    else:
+                        details.append(f"CDP {port_val}: não detectado (abra um navegador em debug)")
+
+                return ok, "\n".join(details)
+
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            try:
+                ok, msg = loop.run_until_complete(test())
+            finally:
+                loop.close()
+
+            def done():
+                self.btn_self_test.configure(state="normal")
+                if ok:
+                    messagebox.showinfo("Verificação", msg)
+                else:
+                    messagebox.showerror("Verificação", msg)
+
+            self.after(0, done)
+
+        threading.Thread(target=run_test, daemon=True).start()
 
     def _scan_tabs(self):
         """Busca abas abertas no navegador remoto."""
@@ -289,29 +406,41 @@ class VintedApp(ctk.CTk):
                         seen.add(p)
                         unique_ports.append(p)
 
+                    last_error: Optional[str] = None
+                    probed_any = False
+
                     for p in unique_ports:
                         if not self._probe_cdp_port(p):
                             continue
+                        probed_any = True
                         try:
                             updater = VintedPriceUpdater(
                                 email="",
                                 password="",
                                 logger=self.logger,
                                 remote_debugging_port=p,
+                                artifacts_dir=self.artifacts_dir,
+                                persist_results=False,
+                                persist_session=False,
                             )
                             await updater.init_browser()
                             tabs = await updater.get_open_tabs()
                             await updater.close_browser()
                             if tabs:
-                                return {"port": p, "tabs": tabs}
-                        except Exception:
+                                return {"port": p, "tabs": tabs, "reason": None}
+                            last_error = f"Porta {p} respondeu, mas não retornou abas."
+                        except Exception as e:
+                            last_error = f"Falha ao conectar via CDP na porta {p}: {e}"
                             try:
                                 await updater.close_browser()
                             except Exception:
                                 pass
                             continue
 
-                    return {"port": None, "tabs": []}
+                    if not probed_any:
+                        return {"port": None, "tabs": [], "reason": "Nenhuma porta CDP detectada. Abra o navegador com --remote-debugging-port e tente novamente."}
+
+                    return {"port": None, "tabs": [], "reason": last_error or "Nenhuma aba retornada via CDP."}
 
                 loop = asyncio.new_event_loop()
                 asyncio.set_event_loop(loop)
@@ -321,6 +450,7 @@ class VintedApp(ctk.CTk):
                 # Atualiza UI
                 tabs = result.get("tabs") or []
                 used_port = result.get("port")
+                reason = result.get("reason")
                 if used_port:
                     self.after(0, lambda: self.entry_port.delete(0, "end"))
                     self.after(0, lambda: self.entry_port.insert(0, str(used_port)))
@@ -339,7 +469,10 @@ class VintedApp(ctk.CTk):
                     self.remote_tabs = []
                     self.after(0, lambda: self.combo_tabs.configure(values=["Nenhuma aba ativa identificada"]))
                     self.after(0, lambda: self.combo_tabs.set("Nenhuma aba ativa identificada"))
-                    self.logger.warning("Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.")
+                    if reason:
+                        self.logger.warning(reason)
+                    else:
+                        self.logger.warning("Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.")
 
             threading.Thread(target=run_scan, daemon=True).start()
             
@@ -511,6 +644,9 @@ class VintedApp(ctk.CTk):
                 executable_path=executable_path,
                 remote_debugging_port=remote_port,
                 active_tab_url=remote_tab_url,
+                artifacts_dir=self.artifacts_dir,
+                persist_results=not self.portable_mode,
+                persist_session=False,
             )
             
             asyncio.run(updater.run(limit=limit, start_index=start_index, end_index=end_index))

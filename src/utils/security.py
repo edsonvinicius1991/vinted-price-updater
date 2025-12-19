@@ -15,15 +15,25 @@ class SessionManager:
     KEY_FILE = "session_key.key"
     SESSION_FILE = "user_session.enc"
     
-    def __init__(self):
+    def __init__(self, base_dir: Optional[str] = None):
+        self.base_dir = base_dir
+        self.key_path = self._resolve_path(self.KEY_FILE)
+        self.session_path = self._resolve_path(self.SESSION_FILE)
         self.key = self._load_or_generate_key()
         self.cipher = Fernet(self.key)
+    
+    def _resolve_path(self, filename: str) -> str:
+        base = (self.base_dir or "").strip()
+        if not base:
+            return filename
+        os.makedirs(base, exist_ok=True)
+        return os.path.join(base, filename)
         
     def _load_or_generate_key(self) -> bytes:
         """Carrega a chave existente ou gera uma nova."""
-        if os.path.exists(self.KEY_FILE):
+        if os.path.exists(self.key_path):
             try:
-                with open(self.KEY_FILE, "rb") as f:
+                with open(self.key_path, "rb") as f:
                     return f.read()
             except Exception as e:
                 logger.warning(f"Erro ao ler chave, gerando nova: {e}")
@@ -31,7 +41,7 @@ class SessionManager:
         # Gera nova chave
         key = Fernet.generate_key()
         try:
-            with open(self.KEY_FILE, "wb") as f:
+            with open(self.key_path, "wb") as f:
                 f.write(key)
         except Exception as e:
             logger.error(f"Erro ao salvar chave de criptografia: {e}")
@@ -49,7 +59,7 @@ class SessionManager:
             json_data = json.dumps(storage_state)
             encrypted_data = self.cipher.encrypt(json_data.encode('utf-8'))
             
-            with open(self.SESSION_FILE, "wb") as f:
+            with open(self.session_path, "wb") as f:
                 f.write(encrypted_data)
             
             logger.info("Sessão salva e criptografada com sucesso.")
@@ -65,11 +75,11 @@ class SessionManager:
         Returns:
             Dict com estado da sessão ou None se inválido/inexistente.
         """
-        if not os.path.exists(self.SESSION_FILE):
+        if not os.path.exists(self.session_path):
             return None
             
         try:
-            with open(self.SESSION_FILE, "rb") as f:
+            with open(self.session_path, "rb") as f:
                 encrypted_data = f.read()
                 
             decrypted_data = self.cipher.decrypt(encrypted_data)
@@ -81,9 +91,16 @@ class SessionManager:
             
     def clear_session(self):
         """Remove o arquivo de sessão."""
-        if os.path.exists(self.SESSION_FILE):
+        if os.path.exists(self.session_path):
             try:
-                os.remove(self.SESSION_FILE)
+                os.remove(self.session_path)
                 logger.info("Sessão anterior removida.")
             except Exception as e:
                 logger.error(f"Erro ao remover sessão: {e}")
+    
+    def clear_key(self):
+        if os.path.exists(self.key_path):
+            try:
+                os.remove(self.key_path)
+            except Exception:
+                pass

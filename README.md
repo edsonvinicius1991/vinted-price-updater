@@ -5,19 +5,18 @@ Aplicação desktop para automatizar a atualização de preços de itens na Vint
 ## 🚀 Funcionalidades
 
 - **Interface Gráfica**: Fácil de usar, sem necessidade de editar código.
-- **Login Automático**: Gerencia autenticação segura.
-- **Persistência de Sessão**: Mantém o login ativo entre execuções (usa cookies criptografados).
-- **Múltiplos Navegadores**: Suporte para Chrome, Edge, Firefox e navegadores customizados (como Comet).
-- **Atualização em Lote**: Busca os itens mais recentes e atualiza os preços.
-- **Configuração Flexível**: Defina o valor de redução e limite de itens.
+- **Conexão por Navegador Aberto**: Conecta via CDP a uma aba já logada na Vinted.
+- **Abrir Navegador em Debug**: Atalho para abrir Chrome/Edge/Brave com `--remote-debugging-port`.
+- **Atualização em Lote**: Atualiza preços em faixa configurável (ex.: itens 1..10).
+- **Configuração Flexível**: Defina o valor de redução e o intervalo de itens.
 - **Logs em Tempo Real**: Acompanhe o progresso diretamente na aplicação.
-- **Modo Oculto**: Execute sem abrir o navegador (Headless).
 - **Relatórios**: Gera arquivos JSON com o resultado das operações.
 
 ## 📋 Pré-requisitos
 
 - Python 3.8 ou superior
-- Google Chrome instalado (para o Playwright)
+- Windows (para o botão “Abrir Navegador (Debug)”)
+- Chrome/Edge/Brave instalado
 
 ## 🔧 Instalação
 
@@ -41,7 +40,7 @@ Aplicação desktop para automatizar a atualização de preços de itens na Vint
    pip install -r requirements.txt
    ```
 
-4. **Instale os navegadores do Playwright**:
+4. **(Opcional) Instale o Chromium do Playwright**:
    ```bash
    playwright install chromium
    ```
@@ -54,11 +53,13 @@ Aplicação desktop para automatizar a atualização de preços de itens na Vint
    ```
 
 2. Na interface:
-   - Digite seu **Email** e **Senha** da Vinted.
+   - Clique em **🚀 Abrir Navegador (Debug)** (ou abra manualmente com `--remote-debugging-port=9222`).
+   - Faça login na Vinted no navegador aberto.
+   - Clique em **✅ Verificar** para checar Playwright e a porta CDP (opcional).
+   - Clique em **🔍 Buscar** e selecione a aba da Vinted.
    - Ajuste o valor de **Redução** (padrão: €0.10).
-   - Defina o **Limite** de itens a processar.
-   - (Opcional) Marque "Modo Oculto" para não ver o navegador abrindo.
-   - Clique em **INICIAR AUTOMAÇÃO**.
+   - Defina o **intervalo** de itens (ex.: `1` até `10`).
+   - Clique em **▶ INICIAR ATUALIZAÇÃO**.
 
 3. Acompanhe o progresso na janela de logs. O botão **PARAR** pode ser usado para interromper o processo entre itens.
 
@@ -85,5 +86,5 @@ Esta ferramenta é para uso pessoal e educativo. O uso excessivo de automação 
 
 ## 🛡️ Segurança
 
-- Suas credenciais são usadas apenas localmente para login no navegador.
+- O login ocorre diretamente no navegador aberto pelo usuário.
 - Nenhuma informação é enviada para servidores externos.

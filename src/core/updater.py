@@ -30,6 +30,9 @@ class VintedPriceUpdater:
         executable_path: Optional[str] = None,
         remote_debugging_port: Optional[int] = None,
         active_tab_url: Optional[str] = None,
+        artifacts_dir: Optional[str] = None,
+        persist_results: bool = True,
+        persist_session: bool = True,
     ):
         self.email = email
         self.password = password
@@ -41,7 +44,12 @@ class VintedPriceUpdater:
         self.executable_path = executable_path
         self.remote_debugging_port = remote_debugging_port
         self.active_tab_url = active_tab_url
-        self.session_manager = SessionManager()
+        self.artifacts_dir = (artifacts_dir or "").strip() or None
+        self.persist_results = bool(persist_results)
+        self.persist_session = bool(persist_session) and not bool(self.remote_debugging_port)
+        self.session_manager: Optional[SessionManager] = (
+            SessionManager(base_dir=self.artifacts_dir) if self.persist_session else None
+        )
         
         self.playwright = None
         self.browser: Optional[Browser] = None
@@ -137,7 +145,7 @@ class VintedPriceUpdater:
         return False
 
     def _acquire_run_lock(self) -> bool:
-        lock_path = "vinted_updater.lock"
+        lock_path = self._artifact_path("vinted_updater.lock")
         try:
             self._lock_fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_RDWR)
             os.write(self._lock_fd, str(os.getpid()).encode("utf-8"))
@@ -146,7 +154,7 @@ class VintedPriceUpdater:
             return False
 
     def _release_run_lock(self) -> None:
-        lock_path = "vinted_updater.lock"
+        lock_path = self._artifact_path("vinted_updater.lock")
         try:
             if self._lock_fd is not None:
                 os.close(self._lock_fd)
@@ -158,6 +166,12 @@ class VintedPriceUpdater:
                 os.remove(lock_path)
         except Exception:
             pass
+
+    def _artifact_path(self, filename: str) -> str:
+        if not self.artifacts_dir:
+            return filename
+        os.makedirs(self.artifacts_dir, exist_ok=True)
+        return os.path.join(self.artifacts_dir, filename)
 
     def _slice_items_by_range(self, items: List[VintedItem], start_index: int, end_index: int) -> List[VintedItem]:
         if start_index < 1 or end_index < 1:
@@ -532,9 +546,9 @@ class VintedPriceUpdater:
                 await self.page.wait_for_url(lambda url: "/member/" in url or url == "https://www.vinted.fr/", timeout=20000)
                 self.logger.info("Login realizado com sucesso!")
                 
-                # Salva a sessão criptografada
-                storage = await self.context.storage_state()
-                self.session_manager.save_session(storage)
+                if self.session_manager and self.context:
+                    storage = await self.context.storage_state()
+                    self.session_manager.save_session(storage)
                 
                 return True
             except Exception:
@@ -824,7 +838,11 @@ class VintedPriceUpdater:
 
     def save_results(self):
         """Salva resultados em JSON."""
-        filename = f"results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        if not self.persist_results:
+            self.last_results_file = None
+            return
+
+        filename = self._artifact_path(f"results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
         try:
             with open(filename, 'w', encoding='utf-8') as f:
                 json.dump(self.results, f, indent=2, ensure_ascii=False)

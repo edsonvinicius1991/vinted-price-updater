@@ -1,5 +1,6 @@
 import logging
 import queue
+import os
 from typing import Optional
 
 class QueueHandler(logging.Handler):
@@ -31,14 +32,19 @@ def setup_logger(queue_obj: Optional[queue.Queue] = None) -> logging.Logger:
     """
     logger = logging.getLogger("VintedUpdater")
     logger.setLevel(logging.INFO)
+    logger.propagate = False
+
+    for handler in list(logger.handlers):
+        logger.removeHandler(handler)
     
     # Formato do log
     formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(message)s', datefmt='%H:%M:%S')
     
-    # Handler de Arquivo
-    file_handler = logging.FileHandler('vinted_updater.log', encoding='utf-8')
-    file_handler.setFormatter(formatter)
-    logger.addHandler(file_handler)
+    portable_mode = os.environ.get("VINTED_PORTABLE", "").strip() == "1"
+    if not portable_mode:
+        file_handler = logging.FileHandler('vinted_updater.log', encoding='utf-8')
+        file_handler.setFormatter(formatter)
+        logger.addHandler(file_handler)
     
     # Handler de Console (padrão)
     stream_handler = logging.StreamHandler()
