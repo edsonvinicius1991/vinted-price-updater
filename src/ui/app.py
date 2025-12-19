@@ -4,6 +4,8 @@ import asyncio
 import queue
 import logging
 from typing import Optional
+import urllib.request
+import urllib.error
 from tkinter import messagebox
 from src.core.updater import VintedPriceUpdater
 from src.utils.logger import setup_logger
@@ -25,144 +27,162 @@ class VintedApp(ctk.CTk):
         self.logger = setup_logger(self.log_queue)
         self.remote_tabs = []
 
-        # Layout
+        # Layout Moderno
         self._create_widgets()
         
         # Iniciar verificação de logs
         self.after(100, self._process_logs)
 
     def _create_widgets(self):
-        # --- Frame de Credenciais ---
-        self.frame_auth = ctk.CTkFrame(self)
-        self.frame_auth.pack(pady=10, padx=10, fill="x")
+        # --- Frame Principal ---
+        self.main_container = ctk.CTkFrame(self, fg_color="transparent")
+        self.main_container.pack(fill="both", expand=True, padx=20, pady=20)
 
-        ctk.CTkLabel(self.frame_auth, text="Email:").grid(row=0, column=0, padx=5, pady=5)
-        self.entry_email = ctk.CTkEntry(self.frame_auth, width=250)
-        self.entry_email.grid(row=0, column=1, padx=5, pady=5)
+        # --- Seção 1: Conexão (Topo) ---
+        self.frame_connect_section = ctk.CTkFrame(self.main_container)
+        self.frame_connect_section.pack(fill="x", pady=(0, 15))
+        
+        # Título da Seção
+        ctk.CTkLabel(
+            self.frame_connect_section, 
+            text="1. Conexão com Navegador", 
+            font=ctk.CTkFont(size=14, weight="bold")
+        ).pack(anchor="w", padx=15, pady=(10, 5))
 
-        ctk.CTkLabel(self.frame_auth, text="Senha:").grid(row=0, column=2, padx=5, pady=5)
-        self.entry_pass = ctk.CTkEntry(self.frame_auth, show="*", width=250)
-        self.entry_pass.grid(row=0, column=3, padx=5, pady=5)
+        # Grid interno para controles de conexão
+        self.grid_connect = ctk.CTkFrame(self.frame_connect_section, fg_color="transparent")
+        self.grid_connect.pack(fill="x", padx=10, pady=(0, 10))
+        
+        # Configurar coluna para expansão (responsividade)
+        self.grid_connect.grid_columnconfigure(3, weight=1)
 
-        # --- Frame de Configurações ---
-        self.frame_config = ctk.CTkFrame(self)
-        self.frame_config.pack(pady=10, padx=10, fill="x")
+        # Porta Debug
+        ctk.CTkLabel(self.grid_connect, text="Porta Debug:").grid(row=0, column=0, padx=5, sticky="w")
+        self.entry_port = ctk.CTkEntry(self.grid_connect, width=80)
+        self.entry_port.insert(0, "9222")
+        self.entry_port.grid(row=0, column=1, padx=5, sticky="w")
 
-        ctk.CTkLabel(self.frame_config, text="Redução (€):").grid(row=0, column=0, padx=5)
-        self.entry_decrease = ctk.CTkEntry(self.frame_config, width=100)
+        # Botão Buscar Abas
+        self.btn_scan = ctk.CTkButton(
+            self.grid_connect, 
+            text="🔍 Buscar Abas Ativas", 
+            command=self._scan_tabs,
+            width=160
+        )
+        self.btn_scan.grid(row=0, column=2, padx=10, sticky="w")
+
+        # Seleção de Abas
+        ctk.CTkLabel(self.grid_connect, text="Selecione a aba do Vinted:").grid(row=1, column=0, columnspan=3, padx=5, pady=(10,0), sticky="w")
+        self.combo_tabs = ctk.CTkComboBox(
+            self.grid_connect, 
+            width=400, 
+            values=["(Aguardando busca...)"]
+        )
+        self.combo_tabs.set("(Aguardando busca...)")
+        self.combo_tabs.grid(row=2, column=0, columnspan=4, padx=5, pady=(5,0), sticky="ew")
+
+        # Aviso sobre navegadores
+        self.lbl_browser_hint = ctk.CTkLabel(
+            self.grid_connect,
+            text="ℹ️ Certifique-se de usar Chrome, Edge ou Chromium com --remote-debugging-port",
+            text_color="gray",
+            font=ctk.CTkFont(size=11)
+        )
+        self.lbl_browser_hint.grid(row=3, column=0, columnspan=4, padx=5, pady=(5,0), sticky="w")
+
+        # --- Seção 2: Configuração (Meio) ---
+        self.frame_config_section = ctk.CTkFrame(self.main_container)
+        self.frame_config_section.pack(fill="x", pady=(0, 15))
+
+        ctk.CTkLabel(
+            self.frame_config_section, 
+            text="2. Configuração de Atualização", 
+            font=ctk.CTkFont(size=14, weight="bold")
+        ).pack(anchor="w", padx=15, pady=(10, 5))
+
+        self.grid_config = ctk.CTkFrame(self.frame_config_section, fg_color="transparent")
+        self.grid_config.pack(fill="x", padx=10, pady=(0, 10))
+        
+        # Configurar coluna para expansão (responsividade)
+        self.grid_config.grid_columnconfigure(2, weight=1)
+
+        # Redução de Preço
+        ctk.CTkLabel(self.grid_config, text="Redução de Preço (€):").grid(row=0, column=0, padx=5, sticky="w")
+        self.entry_decrease = ctk.CTkEntry(self.grid_config, width=100)
         self.entry_decrease.insert(0, "0.10")
-        self.entry_decrease.grid(row=0, column=1, padx=5)
+        self.entry_decrease.grid(row=0, column=1, padx=5, sticky="w")
 
-        ctk.CTkLabel(self.frame_config, text="Limite Itens:").grid(row=0, column=2, padx=5)
-        self.entry_limit = ctk.CTkEntry(self.frame_config, width=100)
-        self.entry_limit.insert(0, "10")
-        self.entry_limit.grid(row=0, column=3, padx=5)
-
-        self.check_headless = ctk.CTkCheckBox(self.frame_config, text="Modo Oculto (Headless)")
-        self.check_headless.grid(row=0, column=4, padx=20)
-
+        # Intervalo de Itens
         self.var_range_start = ctk.StringVar(value="1")
         self.var_range_end = ctk.StringVar(value="10")
 
-        ctk.CTkLabel(self.frame_config, text="Intervalo (ordem: recentes→antigos):").grid(row=2, column=0, padx=5, pady=10, sticky="w")
-        ctk.CTkLabel(self.frame_config, text="De:").grid(row=2, column=1, padx=5, pady=10, sticky="e")
-        self.entry_range_start = ctk.CTkEntry(self.frame_config, width=80, textvariable=self.var_range_start)
-        self.entry_range_start.grid(row=2, column=2, padx=5, pady=10, sticky="w")
+        ctk.CTkLabel(self.grid_config, text="Intervalo de Itens:").grid(row=1, column=0, padx=5, pady=(10,0), sticky="w")
+        
+        self.frame_range_inputs = ctk.CTkFrame(self.grid_config, fg_color="transparent")
+        self.frame_range_inputs.grid(row=1, column=1, columnspan=3, pady=(10,0), sticky="w")
+        
+        ctk.CTkLabel(self.frame_range_inputs, text="De").pack(side="left", padx=(5,2))
+        self.entry_range_start = ctk.CTkEntry(self.frame_range_inputs, width=60, textvariable=self.var_range_start)
+        self.entry_range_start.pack(side="left", padx=2)
+        
+        ctk.CTkLabel(self.frame_range_inputs, text="até").pack(side="left", padx=2)
+        self.entry_range_end = ctk.CTkEntry(self.frame_range_inputs, width=60, textvariable=self.var_range_end)
+        self.entry_range_end.pack(side="left", padx=2)
 
-        ctk.CTkLabel(self.frame_config, text="Até:").grid(row=2, column=3, padx=5, pady=10, sticky="e")
-        self.entry_range_end = ctk.CTkEntry(self.frame_config, width=80, textvariable=self.var_range_end)
-        self.entry_range_end.grid(row=2, column=4, padx=5, pady=10, sticky="w")
-
-        self.label_selected_count = ctk.CTkLabel(self.frame_config, text="Selecionados: 10")
-        self.label_selected_count.grid(row=3, column=4, padx=5, pady=(0, 10), sticky="w")
+        self.label_selected_count = ctk.CTkLabel(self.frame_range_inputs, text="(10 itens)")
+        self.label_selected_count.pack(side="left", padx=10)
 
         self.var_range_start.trace_add("write", lambda *_: self._update_range_preview())
         self.var_range_end.trace_add("write", lambda *_: self._update_range_preview())
-        self._update_range_preview()
 
-        # --- Seleção de Navegador ---
-        ctk.CTkLabel(self.frame_config, text="Navegador:").grid(row=1, column=0, padx=5, pady=10)
-        self.combo_browser = ctk.CTkComboBox(
-            self.frame_config, 
-            values=["Chromium (Padrão)", "Google Chrome", "Microsoft Edge", "Firefox", "WebKit", "Customizado"],
-            command=self._on_browser_change,
-            width=150
-        )
-        self.combo_browser.set("Chromium (Padrão)")
-        self.combo_browser.grid(row=1, column=1, padx=5, pady=10)
+        # Opções Extras (Oculto / Navegador) - Simplificado
+        # Mantemos apenas o checkbox headless visualmente, mas desabilitado se for conexão remota
+        # Como o usuário disse que o fluxo é "abrir navegador de preferência", headless não faz sentido no fluxo de conexão.
+        # Vamos omitir da UI principal para limpar, já que o foco é conectar em navegador aberto.
 
-        self.entry_custom_path = ctk.CTkEntry(self.frame_config, width=250, placeholder_text="Caminho do executável")
-        self.entry_custom_path.grid(row=1, column=2, columnspan=2, padx=5, pady=10)
-        self.entry_custom_path.grid_remove() # Inicia oculto
-
-        # --- Frame de Modo de Conexão ---
-        self.frame_mode = ctk.CTkFrame(self)
-        self.frame_mode.pack(pady=5, padx=10, fill="x")
-        
-        self.var_mode = ctk.StringVar(value="new")
-        
-        self.radio_new = ctk.CTkRadioButton(
-            self.frame_mode, 
-            text="Nova Sessão", 
-            variable=self.var_mode, 
-            value="new",
-            command=self._on_mode_change
-        )
-        self.radio_new.grid(row=0, column=0, padx=10, pady=5)
-        
-        self.radio_existing = ctk.CTkRadioButton(
-            self.frame_mode, 
-            text="Conectar Navegador Aberto", 
-            variable=self.var_mode, 
-            value="existing",
-            command=self._on_mode_change
-        )
-        self.radio_existing.grid(row=0, column=1, padx=10, pady=5)
-        
-        # Opções de conexão
-        self.frame_connect = ctk.CTkFrame(self.frame_mode, fg_color="transparent")
-        self.frame_connect.grid(row=1, column=0, columnspan=2, sticky="ew", padx=5)
-        self.frame_connect.grid_remove()
-        
-        ctk.CTkLabel(self.frame_connect, text="Porta Debug:").pack(side="left", padx=5)
-        self.entry_port = ctk.CTkEntry(self.frame_connect, width=60)
-        self.entry_port.insert(0, "9222")
-        self.entry_port.pack(side="left", padx=5)
-        
-        self.btn_scan = ctk.CTkButton(self.frame_connect, text="🔍 Buscar Abas", width=100, command=self._scan_tabs)
-        self.btn_scan.pack(side="left", padx=10)
-        
-        self.combo_tabs = ctk.CTkComboBox(self.frame_connect, width=300, values=["Nenhuma aba ativa identificada"])
-        self.combo_tabs.set("Nenhuma aba ativa identificada")
-        self.combo_tabs.pack(side="left", padx=5, fill="x", expand=True)
-
-        # --- Frame de Ações ---
-        self.frame_actions = ctk.CTkFrame(self)
-        self.frame_actions.pack(pady=10, padx=10, fill="x")
+        # --- Seção 3: Ações e Logs (Fundo) ---
+        self.frame_actions = ctk.CTkFrame(self.main_container, fg_color="transparent")
+        self.frame_actions.pack(fill="both", expand=True)
 
         self.btn_start = ctk.CTkButton(
             self.frame_actions,
-            text="INICIAR AUTOMAÇÃO",
+            text="▶ INICIAR ATUALIZAÇÃO",
             command=self.start_process,
-            fg_color="green",
-            hover_color="darkgreen",
+            fg_color="#2CC985", # Vinted green-ish
+            hover_color="#25A970",
+            height=40,
+            font=ctk.CTkFont(size=13, weight="bold")
         )
-        self.btn_start.pack(side="left", padx=10, expand=True, fill="x")
+        self.btn_start.pack(side="top", fill="x", pady=(0, 10))
 
         self.btn_stop = ctk.CTkButton(
             self.frame_actions,
-            text="PARAR",
+            text="⏹ PARAR",
             command=self.stop_process,
             state="disabled",
-            fg_color="red",
-            hover_color="darkred",
+            fg_color="#FF4B4B",
+            hover_color="#D43F3F",
+            height=30
         )
-        self.btn_stop.pack(side="right", padx=10, expand=True, fill="x")
+        self.btn_stop.pack(side="top", fill="x", pady=(0, 10))
 
-        # --- Área de Logs ---
-        self.textbox_log = ctk.CTkTextbox(self, width=780, height=350)
-        self.textbox_log.pack(pady=10, padx=10, fill="both", expand=True)
+        # Área de Logs
+        ctk.CTkLabel(self.frame_actions, text="Log de Execução:", font=ctk.CTkFont(size=12, weight="bold")).pack(anchor="w")
+        self.textbox_log = ctk.CTkTextbox(self.frame_actions, height=200)
+        self.textbox_log.pack(fill="both", expand=True)
         self.textbox_log.configure(state="disabled")
+        
+        # Inicializa estado
+        self._update_range_preview()
+
+        # Variáveis legadas para compatibilidade (se houver referência)
+        self.var_mode = ctk.StringVar(value="existing")
+        self.entry_email = ctk.CTkEntry(self) # Dummy hidden
+        self.entry_pass = ctk.CTkEntry(self) # Dummy hidden
+        self.check_headless = ctk.CTkCheckBox(self) # Dummy hidden
+        self.combo_browser = ctk.CTkComboBox(self, values=["Chromium"]) # Dummy hidden
+        self.entry_custom_path = ctk.CTkEntry(self) # Dummy hidden
+
 
     def _on_mode_change(self):
         """Alterna visibilidade de opções baseada no modo."""
@@ -170,7 +190,7 @@ class VintedApp(ctk.CTk):
         if mode == "existing":
             self.frame_connect.grid()
             self.frame_auth.pack_forget() # Opcional: Esconder auth se já estiver logado
-            self.logger.info("Modo Conexão: Certifique-se de iniciar o navegador com '--remote-debugging-port=9222'")
+            self.logger.info("Modo Conexão: Inicie o navegador com '--remote-debugging-port' e use 'Buscar Abas'.")
             self.btn_start.configure(state="disabled")
         else:
             self.frame_connect.grid_remove()
@@ -180,46 +200,88 @@ class VintedApp(ctk.CTk):
             self.combo_tabs.set("Nenhuma aba ativa identificada")
             self.btn_start.configure(state="normal")
 
+    def _probe_cdp_port(self, port: int) -> bool:
+        url = f"http://localhost:{port}/json/version"
+        try:
+            with urllib.request.urlopen(url, timeout=0.35) as response:
+                return response.status == 200
+        except Exception:
+            return False
+
     def _scan_tabs(self):
         """Busca abas abertas no navegador remoto."""
         try:
-            port = int(self.entry_port.get())
+            port_str = (self.entry_port.get() or "").strip()
+            port: Optional[int] = int(port_str) if port_str else None
             self.btn_start.configure(state="disabled")
             
             # Executa busca em thread separada para não travar UI
             def run_scan():
                 async def scan():
-                    try:
-                        updater = VintedPriceUpdater(
-                            email="", password="", logger=self.logger, 
-                            remote_debugging_port=port
-                        )
-                        await updater.init_browser() # Conecta
-                        tabs = await updater.get_open_tabs()
-                        await updater.close_browser() # Desconecta
-                        return tabs
-                    except Exception as e:
-                        self.logger.exception("Erro ao buscar abas")
-                        return []
+                    ports_to_try = []
+                    if port is not None:
+                        ports_to_try.append(port)
+                    ports_to_try.extend([9222, 9223, 9229, 9333, 9221, 9220, 9315])
+
+                    seen = set()
+                    unique_ports = []
+                    for p in ports_to_try:
+                        if p in seen:
+                            continue
+                        seen.add(p)
+                        unique_ports.append(p)
+
+                    for p in unique_ports:
+                        if not self._probe_cdp_port(p):
+                            continue
+                        try:
+                            updater = VintedPriceUpdater(
+                                email="",
+                                password="",
+                                logger=self.logger,
+                                remote_debugging_port=p,
+                            )
+                            await updater.init_browser()
+                            tabs = await updater.get_open_tabs()
+                            await updater.close_browser()
+                            if tabs:
+                                return {"port": p, "tabs": tabs}
+                        except Exception:
+                            try:
+                                await updater.close_browser()
+                            except Exception:
+                                pass
+                            continue
+
+                    return {"port": None, "tabs": []}
 
                 loop = asyncio.new_event_loop()
                 asyncio.set_event_loop(loop)
-                tabs = loop.run_until_complete(scan())
+                result = loop.run_until_complete(scan())
                 loop.close()
                 
                 # Atualiza UI
+                tabs = result.get("tabs") or []
+                used_port = result.get("port")
+                if used_port:
+                    self.after(0, lambda: self.entry_port.delete(0, "end"))
+                    self.after(0, lambda: self.entry_port.insert(0, str(used_port)))
+
                 if tabs:
                     self.remote_tabs = tabs
                     values = [f"{t['title']} ({t['url']})" for t in tabs]
                     self.after(0, lambda: self.combo_tabs.configure(values=values))
                     self.after(0, lambda: self.combo_tabs.set(values[0]))
                     self.after(0, lambda: self.btn_start.configure(state="normal"))
-                    self.logger.info(f"{len(tabs)} abas encontradas.")
+                    if used_port:
+                        self.logger.info(f"{len(tabs)} abas encontradas (porta {used_port}).")
+                    else:
+                        self.logger.info(f"{len(tabs)} abas encontradas.")
                 else:
                     self.remote_tabs = []
                     self.after(0, lambda: self.combo_tabs.configure(values=["Nenhuma aba ativa identificada"]))
                     self.after(0, lambda: self.combo_tabs.set("Nenhuma aba ativa identificada"))
-                    self.logger.warning("Nenhuma aba encontrada ou erro na conexão.")
+                    self.logger.warning("Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.")
 
             threading.Thread(target=run_scan, daemon=True).start()
             
@@ -228,6 +290,14 @@ class VintedApp(ctk.CTk):
 
     def _on_browser_change(self, choice):
         """Mostra/Oculta campo de caminho customizado."""
+        if self.var_mode.get() == "existing":
+            self.entry_custom_path.grid_remove()
+            if choice in ("Firefox", "WebKit"):
+                self.logger.warning("Conexão com navegador aberto requer navegador baseado em Chromium (Chrome/Edge/Chromium).")
+            self.entry_port.delete(0, "end")
+            self.entry_port.insert(0, "9222")
+            return
+
         if choice == "Customizado":
             self.entry_custom_path.grid()
         else:
@@ -277,46 +347,39 @@ class VintedApp(ctk.CTk):
 
     def start_process(self):
         """Inicia a thread de automação."""
-        email = self.entry_email.get()
-        password = self.entry_pass.get()
+        email = "" # Não usado no modo remoto
+        password = "" # Não usado no modo remoto
         
-        mode = self.var_mode.get()
+        # Modo forçado para remoto
         remote_port = None
         remote_tab_url = None
         
-        if mode == "new":
-            if not email or not password:
-                self.logger.error("Email e Senha são obrigatórios!")
-                return
-        else:
-            # Modo existente
-            try:
-                remote_port = int(self.entry_port.get())
-                self.logger.info(f"Iniciando em modo remoto na porta {remote_port}")
-            except ValueError:
-                self.logger.error("Porta inválida.")
-                return
+        try:
+            remote_port = int(self.entry_port.get())
+            self.logger.info(f"Iniciando em modo remoto na porta {remote_port}")
+        except ValueError:
+            self.logger.error("Porta inválida.")
+            return
 
-            selected = self.combo_tabs.get().strip()
-            if not self.remote_tabs or not selected:
-                self.logger.error("Busque as abas e selecione uma antes de iniciar.")
-                return
+        selected = self.combo_tabs.get().strip()
+        if not self.remote_tabs or not selected or selected == "(Aguardando busca...)":
+            self.logger.error("Busque as abas e selecione uma antes de iniciar.")
+            return
 
-            for tab in self.remote_tabs:
-                label = f"{tab.get('title', '')} ({tab.get('url', '')})"
-                if label == selected:
-                    remote_tab_url = tab.get("url") or None
-                    break
+        for tab in self.remote_tabs:
+            label = f"{tab.get('title', '')} ({tab.get('url', '')})"
+            if label == selected:
+                remote_tab_url = tab.get("url") or None
+                break
 
-            if not remote_tab_url:
-                self.logger.error("Não foi possível resolver a aba selecionada. Faça 'Buscar Abas' novamente.")
-                return
+        if not remote_tab_url:
+            self.logger.error("Não foi possível resolver a aba selecionada. Faça 'Buscar Abas Ativas' novamente.")
+            return
 
         try:
             decrease = float(self.entry_decrease.get().replace(',', '.'))
-            limit = int(self.entry_limit.get())
         except ValueError:
-            self.logger.error("Valores numéricos inválidos.")
+            self.logger.error("Valor de redução inválido.")
             return
 
         try:
@@ -334,34 +397,17 @@ class VintedApp(ctk.CTk):
             self.logger.error("Intervalo inválido: o índice inicial deve ser <= o final.")
             return
 
+        # Define limit baseado no end_index para o updater saber até onde buscar
+        limit = end_index 
+
         self.running = True
         self.stop_event.clear()
         self._toggle_inputs(False)
         
         # Inicia Thread separada
-        raw_headless = self.check_headless.get()
-        headless_val = bool(raw_headless)
-        self.logger.info(f"DEBUG: Headless Checkbox Raw: {raw_headless} ({type(raw_headless)}) -> Converted: {headless_val} ({type(headless_val)})")
-        
-        # Mapeamento de escolha para tipo interno
-        browser_choice = self.combo_browser.get()
-        browser_map = {
-            "Chromium (Padrão)": "chromium",
-            "Google Chrome": "chrome",
-            "Microsoft Edge": "edge",
-            "Firefox": "firefox",
-            "WebKit": "webkit",
-            "Customizado": "chromium" # Assume chromium base para custom
-        }
-        browser_type = browser_map.get(browser_choice, "chromium")
-        
+        headless_val = False # Sempre falso para remoto conectado
+        browser_type = "chromium" # Padrão para CDP
         executable_path = None
-        if browser_choice == "Customizado":
-            path = self.entry_custom_path.get().strip()
-            if path:
-                executable_path = path
-            else:
-                self.logger.warning("Caminho customizado vazio. Usando Chromium padrão.")
         
         thread = threading.Thread(
             target=self._run_async_loop,
@@ -378,15 +424,17 @@ class VintedApp(ctk.CTk):
 
     def _toggle_inputs(self, enable: bool):
         state = "normal" if enable else "disabled"
-        self.entry_email.configure(state=state)
-        self.entry_pass.configure(state=state)
+        # self.entry_email.configure(state=state)
+        # self.entry_pass.configure(state=state)
         self.entry_decrease.configure(state=state)
-        self.entry_limit.configure(state=state)
+        # self.entry_limit.configure(state=state)
         self.entry_range_start.configure(state=state)
         self.entry_range_end.configure(state=state)
-        self.check_headless.configure(state=state)
-        self.combo_browser.configure(state=state)
-        self.entry_custom_path.configure(state=state)
+        # self.check_headless.configure(state=state)
+        # self.combo_browser.configure(state=state)
+        self.entry_port.configure(state=state)
+        self.btn_scan.configure(state=state)
+        self.combo_tabs.configure(state=state)
         self.btn_start.configure(state=state)
         self.btn_stop.configure(state="normal" if not enable else "disabled")
 

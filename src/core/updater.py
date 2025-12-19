@@ -176,6 +176,7 @@ class VintedPriceUpdater:
 
         cookie_selectors = [
             "button#onetrust-accept-btn-handler",
+            "button:has-text('Tout accepter')",
             "button:has-text('Accepter')",
             "button:has-text('Accept')",
         ]
@@ -183,11 +184,11 @@ class VintedPriceUpdater:
         for selector in cookie_selectors:
             locator = page.locator(selector).first
             try:
-                await locator.wait_for(state="visible", timeout=1500)
+                await locator.wait_for(state="visible", timeout=5000)
             except Exception:
                 continue
             try:
-                await locator.click(timeout=1500)
+                await locator.click(timeout=5000)
                 await page.wait_for_timeout(250)
             except Exception:
                 pass
@@ -195,7 +196,7 @@ class VintedPriceUpdater:
 
         localization_submit = page.locator('button[data-testid="localization-modal-submit"]').first
         try:
-            await localization_submit.wait_for(state="visible", timeout=1500)
+            await localization_submit.wait_for(state="visible", timeout=5000)
         except Exception:
             return
 
@@ -209,17 +210,17 @@ class VintedPriceUpdater:
                 for selector in country_selectors:
                     country = page.locator(selector).first
                     try:
-                        await country.wait_for(state="visible", timeout=1000)
-                        await country.click(timeout=1000)
+                        await country.wait_for(state="visible", timeout=5000)
+                        await country.click(timeout=5000)
                         option_fr = page.get_by_role("option", name=re.compile(r"^france$", re.I)).first
                         try:
-                            await option_fr.wait_for(state="visible", timeout=1000)
-                            await option_fr.click(timeout=1000)
+                            await option_fr.wait_for(state="visible", timeout=5000)
+                            await option_fr.click(timeout=5000)
                         except Exception:
                             first_opt = page.get_by_role("option").first
                             try:
-                                await first_opt.wait_for(state="visible", timeout=1000)
-                                await first_opt.click(timeout=1000)
+                                await first_opt.wait_for(state="visible", timeout=5000)
+                                await first_opt.click(timeout=5000)
                             except Exception:
                                 pass
                         await page.wait_for_timeout(250)
@@ -227,7 +228,7 @@ class VintedPriceUpdater:
                     except Exception:
                         continue
 
-            await localization_submit.click(timeout=1500)
+            await localization_submit.click(timeout=5000)
             await page.wait_for_timeout(250)
         except Exception:
             pass
@@ -433,57 +434,102 @@ class VintedPriceUpdater:
         try:
             if await self._check_stop(): return False
 
-            if self.remote_debugging_port and self.page and "/member/" in (self.page.url or ""):
-                self.logger.info("Modo remoto: assumindo sessão logada e perfil aberto.")
-                return True
-
-            # Se estivermos conectados a um browser existente, verificamos a URL atual
+            # No modo remoto (CDP), tentamos ser mais inteligentes
             if self.remote_debugging_port and self.page:
-                self.logger.info(f"Modo remoto: Verificando página atual: {self.page.url}")
-                if "vinted" in self.page.url and ("/member/" in self.page.url or "/items" in self.page.url):
-                    self.logger.info("Já estamos na página de membro/items. Assumindo logado.")
+                current_url = self.page.url or ""
+                self.logger.info(f"Modo remoto: Verificando página atual: {current_url}")
+                
+                # Verifica se já estamos logados pelo header ou URL de perfil
+                is_logged = False
+                if "/member/" in current_url or "/items" in current_url:
+                    is_logged = True
+                else:
+                    # Tenta detectar seletor de logado na página atual
+                    try:
+                        user_menu = self.page.locator('[data-testid="header-user-menu"], a[href="/inbox"]')
+                        if await user_menu.count() > 0:
+                            is_logged = True
+                    except: pass
+                
+                if is_logged:
+                    self.logger.info("Sessão ativa detectada no navegador remoto.")
                     return True
 
-            # Verifica se já estamos logados (sessão restaurada)
+            # --- DETECÇÃO DE SESSÃO (Home + Header) ---
             self.logger.info("Verificando estado da sessão...")
-            await self.page.goto("https://www.vinted.fr/", wait_until="networkidle")
+            await self.page.goto("https://www.vinted.fr/", wait_until="domcontentloaded")
             
-            # Aceitar cookies
+            # Aceitar cookies e lidar com modais iniciais (imediatamente após domcontentloaded)
+            await self.handle_initial_modals()
+
+            # Aguarda carregamento do corpo (tolerante a scripts quebrados)
             try:
-                onetrust_btn = await self.page.query_selector("button#onetrust-accept-btn-handler")
-                if onetrust_btn:
-                    await onetrust_btn.click()
-            except:
+                await self.page.wait_for_load_state("load", timeout=10000)
+            except Exception:
                 pass
                 
-            # Verifica elemento que só existe logado
-            # O user-menu-button existe deslogado, mas o conteúdo muda. 
-            # Uma forma melhor é tentar acessar /member/general e ver se redireciona para login
-            
-            await self.page.goto("https://www.vinted.fr/member/general", wait_until="domcontentloaded")
-            if "/login" not in self.page.url:
+            # Verifica elemento que só existe logado (Menu do usuário ou Inbox)
+            user_menu = self.page.locator('[data-testid="header-user-menu"], a[href="/inbox"]')
+            try:
+                # Aguarda um pouco para ver se o header carrega
+                await user_menu.first.wait_for(state="visible", timeout=5000)
                 self.logger.info("Sessão válida encontrada! Login pulado.")
                 return True
+            except Exception:
+                self.logger.info("Sessão expirada ou inexistente. Iniciando fluxo de login...")
+
+            # --- FLUXO DE LOGIN ---
+            # Não usamos /login direto (404), usamos a página de seleção de tipo
+            login_entry_url = "https://www.vinted.fr/member/signup/select_type?ref_url=%2F"
+            await self.page.goto(login_entry_url, wait_until="domcontentloaded")
             
-            self.logger.info("Sessão expirada ou inexistente. Realizando login completo...")
-            
-            # Se chegou aqui, precisa logar
-            await self.page.goto("https://www.vinted.fr/login", wait_until="domcontentloaded")
+            # Aceitar cookies e lidar com modais (também pode aparecer na página de login)
+            await self.handle_initial_modals()
+
+            try:
+                await self.page.wait_for_load_state("load", timeout=10000)
+            except Exception:
+                pass
             
             if await self._check_stop(): return False
 
-            # Preenche credenciais
-            self.logger.info("Preenchendo credenciais...")
-            await self.page.fill("input[name='email']", self.email)
-            await self.page.wait_for_timeout(300)
-            await self.page.fill("input[name='password']", self.password)
-            await self.page.wait_for_timeout(300)
+            # Clica no link que contém 'e-mail' para abrir o formulário
+            try:
+                email_login_btn = self.page.get_by_role("button", name=re.compile(r"e-mail", re.I))
+                if await email_login_btn.count() == 0:
+                    email_login_btn = self.page.locator('button:has-text("e-mail"), a:has-text("e-mail")')
+                
+                await email_login_btn.first.click()
+                self.logger.debug("Botão de login por e-mail clicado.")
+            except Exception as e:
+                self.logger.error(f"Não foi possível encontrar o botão de login por e-mail: {e}")
+                # Tenta prosseguir mesmo assim, talvez o formulário já esteja visível
             
-            await self.page.click("button[type='submit']")
+            # Preenche credenciais (Novos seletores: input#username e input#password)
+            self.logger.info("Preenchendo credenciais...")
+            try:
+                # Tenta seletores específicos primeiro, depois fallbacks
+                username_input = self.page.locator("input#username, input[name='email'], input[name='login']")
+                password_input = self.page.locator("input#password, input[name='password']")
+                
+                await username_input.first.wait_for(state="visible", timeout=10000)
+                await username_input.first.fill(self.email)
+                await self.page.wait_for_timeout(300)
+                
+                await password_input.first.fill(self.password)
+                await self.page.wait_for_timeout(300)
+                
+                # Botão de submit (geralmente dentro do formulário)
+                submit_btn = self.page.locator("button[type='submit'], .c-button--primary")
+                await submit_btn.first.click()
+            except Exception as e:
+                self.logger.error(f"Erro ao preencher formulário de login: {e}")
+                return False
             
             # Aguarda redirecionamento ou erro
             try:
-                await self.page.wait_for_url("**/member/**", wait_until="networkidle", timeout=15000)
+                # Após login, deve ir para home ou perfil
+                await self.page.wait_for_url(lambda url: "/member/" in url or url == "https://www.vinted.fr/", timeout=20000)
                 self.logger.info("Login realizado com sucesso!")
                 
                 # Salva a sessão criptografada
@@ -493,10 +539,10 @@ class VintedPriceUpdater:
                 return True
             except Exception:
                 # Tenta verificar se houve erro de login visível
-                error_msg = await self.page.query_selector("div[role='alert']")
-                if error_msg:
+                error_msg = self.page.locator('div[role="alert"], .c-alert--error').first
+                if await error_msg.is_visible():
                     text = await error_msg.text_content()
-                    self.logger.error(f"Erro de login: {text}")
+                    self.logger.error(f"Erro de login: {text.strip()}")
                 else:
                     self.logger.error("Timeout ou falha no login.")
                 return False
@@ -552,24 +598,58 @@ class VintedPriceUpdater:
             if await self._check_stop(): return []
             
             self.logger.info(f"Buscando últimos {limit} itens...")
-            await self.page.goto("https://www.vinted.fr/member/general", wait_until="networkidle")
+            # Atualizado para /member/items pois /member/general retorna 404
+            await self.page.goto("https://www.vinted.fr/member/items", wait_until="domcontentloaded")
+            await self.handle_initial_modals()
             
+            try:
+                await self.page.wait_for_load_state("load", timeout=10000)
+            except Exception:
+                pass
+
             # Scroll simples
             for _ in range(3):
                 if await self._check_stop(): return []
                 await self.page.evaluate("window.scrollBy(0, window.innerHeight)")
                 await self.page.wait_for_timeout(500)
             
-            # Extração via JS
-            items_data = await self.page.evaluate("""
+            # Extração via JS robusta
+            items_data = await self.page.evaluate(r"""
                 () => {
-                    const items = document.querySelectorAll('[data-item-id]');
-                    return Array.from(items).map(item => ({
-                        itemId: item.getAttribute('data-item-id'),
-                        title: item.querySelector('h2')?.textContent || '',
-                        price: item.querySelector('[data-price]')?.textContent || '',
-                        url: item.querySelector('a')?.href || ''
-                    }));
+                    // Tenta encontrar itens pelo seletor de grid ou atributo direto
+                    const items = document.querySelectorAll('[data-testid="grid-item"], [data-item-id]');
+                    return Array.from(items).map(item => {
+                        // ID: tenta atributo direto ou extrair do link
+                        let itemId = item.getAttribute('data-item-id');
+                        const linkEl = item.querySelector('a');
+                        
+                        if (!itemId && linkEl) {
+                             const match = linkEl.href.match(/\/items\/(\d+)/);
+                             if (match) itemId = match[1];
+                        }
+                        
+                        if (!itemId) return null;
+
+                        // Title
+                        const titleEl = item.querySelector('h2, [data-testid="item-box-title"], .web_ui__ItemBox__title, [title]');
+                        const title = titleEl ? (titleEl.getAttribute('title') || titleEl.textContent) : '';
+
+                        // Price
+                        const priceEl = item.querySelector('[data-testid="item-price"], .web_ui__ItemBox__price, h3'); 
+                        let price = priceEl ? priceEl.textContent : '';
+                        
+                        // Fallback de preço: busca texto com moeda no container
+                        if (!price) {
+                            const text = item.innerText || "";
+                            const match = text.match(/[0-9]+[.,]?[0-9]*\s?[€]/);
+                            if (match) price = match[0];
+                        }
+
+                        // URL
+                        const url = linkEl ? linkEl.href : '';
+
+                        return { itemId, title, price, url };
+                    }).filter(i => i !== null);
                 }
             """)
             
@@ -607,8 +687,14 @@ class VintedPriceUpdater:
             await self.page.goto(edit_url, wait_until="domcontentloaded")
             await self.handle_initial_modals()
 
-            if "/login" in (self.page.url or ""):
-                self.logger.error(f"Sem permissão para editar (redirecionado para login): {item.title}")
+            try:
+                await self.page.wait_for_load_state("load", timeout=10000)
+            except Exception:
+                pass
+
+            current_url = self.page.url or ""
+            if re.search(r"/member/signup|/login", current_url, re.I):
+                self.logger.error(f"Sem permissão para editar (redirecionado para autenticação): {item.title}")
                 return False
 
             price_input = self.page.locator("input#price")
@@ -692,8 +778,9 @@ class VintedPriceUpdater:
                 else:
                     self.logger.warning("Aba selecionada não encontrada. Usando a aba atual.")
 
-            if not await self.login():
-                return
+            if not self.remote_debugging_port:
+                if not await self.login():
+                    return
 
             if self.remote_debugging_port and self.page and "/member/" in (self.page.url or ""):
                 fetch_limit = max(limit, end_index or limit)

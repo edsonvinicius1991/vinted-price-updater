@@ -1596,3 +1596,212 @@ Call log:
 10:12:16 - INFO - Relatório salvo em results_20251219_101216.json
 10:12:17 - INFO - Desconectado do navegador (sessão mantida).
 10:12:17 - INFO - Processo finalizado.
+12:17:16 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+12:17:24 - INFO - DEBUG: Iniciando browser edge (headless=False)
+12:17:25 - INFO - Navegador edge inicializado.
+12:17:25 - INFO - Verificando estado da sessão...
+12:17:55 - ERROR - Exceção durante login: Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "https://www.vinted.fr/", waiting until "networkidle"
+
+12:17:55 - INFO - Navegador fechado.
+12:17:55 - INFO - Processo finalizado.
+12:28:10 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+12:28:11 - INFO - DEBUG: Iniciando browser edge (headless=False)
+12:28:12 - INFO - Navegador edge inicializado.
+12:28:12 - INFO - Verificando estado da sessão...
+12:28:30 - INFO - Sessão expirada ou inexistente. Iniciando fluxo de login...
+12:28:31 - INFO - Preenchendo credenciais...
+12:28:41 - ERROR - Erro ao preencher formulário de login: Locator.wait_for: Timeout 10000ms exceeded.
+Call log:
+  - waiting for locator("input#username, input[name='email'], input[name='login']").first to be visible
+
+12:28:42 - INFO - Navegador fechado.
+12:28:42 - INFO - Processo finalizado.
+12:28:56 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+12:28:57 - INFO - DEBUG: Iniciando browser edge (headless=False)
+12:28:58 - INFO - Navegador edge inicializado.
+12:28:58 - INFO - Verificando estado da sessão...
+12:29:14 - INFO - Sessão expirada ou inexistente. Iniciando fluxo de login...
+12:29:15 - INFO - Preenchendo credenciais...
+12:29:25 - ERROR - Erro ao preencher formulário de login: Locator.wait_for: Timeout 10000ms exceeded.
+Call log:
+  - waiting for locator("input#username, input[name='email'], input[name='login']").first to be visible
+
+12:29:26 - INFO - Navegador fechado.
+12:29:26 - INFO - Processo finalizado.
+13:38:34 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+13:38:35 - INFO - DEBUG: Iniciando browser edge (headless=False)
+13:38:36 - INFO - Navegador edge inicializado.
+13:38:36 - INFO - Verificando estado da sessão...
+13:38:52 - INFO - Sessão expirada ou inexistente. Iniciando fluxo de login...
+13:38:53 - INFO - Preenchendo credenciais...
+13:39:03 - ERROR - Erro ao preencher formulário de login: Locator.wait_for: Timeout 10000ms exceeded.
+Call log:
+  - waiting for locator("input#username, input[name='email'], input[name='login']").first to be visible
+
+13:39:03 - INFO - Navegador fechado.
+13:39:03 - INFO - Processo finalizado.
+13:39:07 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+13:39:08 - INFO - DEBUG: Iniciando browser edge (headless=False)
+13:39:09 - INFO - Navegador edge inicializado.
+13:39:09 - INFO - Verificando estado da sessão...
+13:39:25 - INFO - Sessão expirada ou inexistente. Iniciando fluxo de login...
+13:39:26 - INFO - Preenchendo credenciais...
+13:39:36 - ERROR - Erro ao preencher formulário de login: Locator.wait_for: Timeout 10000ms exceeded.
+Call log:
+  - waiting for locator("input#username, input[name='email'], input[name='login']").first to be visible
+
+13:39:37 - INFO - Navegador fechado.
+13:39:37 - INFO - Processo finalizado.
+13:39:46 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+13:39:47 - INFO - DEBUG: Iniciando browser edge (headless=False)
+13:39:48 - INFO - Navegador edge inicializado.
+13:39:48 - INFO - Verificando estado da sessão...
+13:40:03 - INFO - Sessão expirada ou inexistente. Iniciando fluxo de login...
+13:40:05 - INFO - Preenchendo credenciais...
+13:40:12 - INFO - Login realizado com sucesso!
+13:40:12 - INFO - Sessão salva e criptografada com sucesso.
+13:40:12 - INFO - Buscando últimos 10 itens...
+13:40:17 - WARNING - Nenhum item encontrado.
+13:40:17 - INFO - Navegador fechado.
+13:40:17 - INFO - Processo finalizado.
+13:40:25 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+13:40:26 - INFO - DEBUG: Iniciando browser edge (headless=False)
+13:40:27 - INFO - Navegador edge inicializado.
+13:40:27 - INFO - Verificando estado da sessão...
+13:40:43 - INFO - Sessão expirada ou inexistente. Iniciando fluxo de login...
+13:40:44 - INFO - Preenchendo credenciais...
+13:40:49 - INFO - Login realizado com sucesso!
+13:40:49 - INFO - Sessão salva e criptografada com sucesso.
+13:40:49 - INFO - Buscando últimos 10 itens...
+13:40:54 - WARNING - Nenhum item encontrado.
+13:40:54 - INFO - Navegador fechado.
+13:40:54 - INFO - Processo finalizado.
+14:05:46 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+14:05:47 - INFO - DEBUG: Iniciando browser edge (headless=False)
+14:05:48 - INFO - Navegador edge inicializado.
+14:05:48 - INFO - Verificando estado da sessão...
+14:06:11 - INFO - Sessão expirada ou inexistente. Iniciando fluxo de login...
+14:06:55 - ERROR - Não foi possível encontrar o botão de login por e-mail: Locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for get_by_role("button", name=re.compile(r"e-mail", re.IGNORECASE)).first
+    - locator resolved to <span tabindex="0" role="button" class="u-cursor-pointer" data-testid="auth-select-type--register-email">…</span>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div role="presentation" class="web_ui__Cell__cell web_ui__Cell__default">…</div> from <div class="web_ui__Dialog__portal">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - <div role="presentation" class="web_ui__Cell__cell web_ui__Cell__default">…</div> from <div class="web_ui__Dialog__portal">…</div> subtree intercepts pointer events
+  2 × retrying click action
+      - waiting 100ms
+      - waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-testid="domain-select-modal--overlay" class="ReactModal__Overlay ReactModal__Overlay--after-open web_ui__Dialog__overlay web_ui__Dialog__modal">…</div> from <div class="web_ui__Dialog__portal">…</div> subtree intercepts pointer events
+  14 × retrying click action
+       - waiting 500ms
+       - waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div role="presentation" class="web_ui__Cell__cell web_ui__Cell__default">…</div> from <div class="web_ui__Dialog__portal">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+       - waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div role="presentation" class="web_ui__Cell__cell web_ui__Cell__default">…</div> from <div class="web_ui__Dialog__portal">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+       - waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div data-testid="domain-select-modal--overlay" class="ReactModal__Overlay ReactModal__Overlay--after-open web_ui__Dialog__overlay web_ui__Dialog__modal">…</div> from <div class="web_ui__Dialog__portal">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+       - waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div data-testid="domain-select-modal--overlay" class="ReactModal__Overlay ReactModal__Overlay--after-open web_ui__Dialog__overlay web_ui__Dialog__modal">…</div> from <div class="web_ui__Dialog__portal">…</div> subtree intercepts pointer events
+  - retrying click action
+    - waiting 500ms
+
+14:06:55 - INFO - Preenchendo credenciais...
+14:07:05 - ERROR - Erro ao preencher formulário de login: Locator.wait_for: Timeout 10000ms exceeded.
+Call log:
+  - waiting for locator("input#username, input[name='email'], input[name='login']").first to be visible
+
+14:07:05 - INFO - Navegador fechado.
+14:07:05 - INFO - Processo finalizado.
+14:07:14 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+14:07:15 - INFO - DEBUG: Iniciando browser edge (headless=False)
+14:07:16 - INFO - Navegador edge inicializado.
+14:07:16 - INFO - Verificando estado da sessão...
+14:07:36 - INFO - Sessão expirada ou inexistente. Iniciando fluxo de login...
+14:08:03 - INFO - Preenchendo credenciais...
+14:08:03 - INFO - Login realizado com sucesso!
+14:08:04 - INFO - Sessão salva e criptografada com sucesso.
+14:08:04 - INFO - Buscando últimos 10 itens...
+14:08:31 - WARNING - Nenhum item encontrado.
+14:08:31 - WARNING - Solicitando parada... aguarde finalizar a ação atual.
+14:08:31 - INFO - Navegador fechado.
+14:08:31 - INFO - Processo finalizado.
+14:17:17 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+14:17:18 - INFO - DEBUG: Iniciando browser edge (headless=False)
+14:17:19 - INFO - Navegador edge inicializado.
+14:17:19 - INFO - Verificando estado da sessão...
+14:17:52 - INFO - Sessão expirada ou inexistente. Iniciando fluxo de login...
+14:47:05 - INFO - Modo Conexão: Inicie o navegador com '--remote-debugging-port' e use 'Buscar Abas'.
+14:47:25 - WARNING - Conexão com navegador aberto requer navegador baseado em Chromium (Chrome/Edge/Chromium).
+14:47:38 - INFO - Conectando a navegador existente em http://localhost:9222...
+14:47:41 - INFO - Conectado ao navegador com sucesso!
+14:47:41 - INFO - Desconectado do navegador (sessão mantida).
+14:47:41 - INFO - 4 abas encontradas (porta 9222).
+14:55:32 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+15:16:10 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+15:16:19 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+15:16:40 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+15:16:42 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+15:17:14 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+15:53:49 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+15:53:52 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+15:54:01 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+15:56:12 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+15:56:25 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+15:56:30 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+15:57:11 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+15:57:15 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+15:57:54 - INFO - Conectando a navegador existente em http://localhost:9222...
+15:57:57 - INFO - Conectando a navegador existente em http://localhost:9222...
+15:57:57 - INFO - Conectado ao navegador com sucesso!
+15:57:58 - INFO - Desconectado do navegador (sessão mantida).
+15:57:58 - INFO - 4 abas encontradas (porta 9222).
+15:58:00 - INFO - Conectado ao navegador com sucesso!
+15:58:00 - INFO - Desconectado do navegador (sessão mantida).
+15:58:00 - INFO - 4 abas encontradas (porta 9222).
+15:59:16 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+15:59:32 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+16:01:00 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+16:01:00 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+16:01:09 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+16:02:45 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+16:02:55 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+16:03:08 - INFO - Conectando a navegador existente em http://localhost:9222...
+16:03:12 - INFO - Conectado ao navegador com sucesso!
+16:03:13 - INFO - Desconectado do navegador (sessão mantida).
+16:03:13 - INFO - 4 abas encontradas (porta 9222).
+16:03:55 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+16:06:12 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+16:06:19 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
