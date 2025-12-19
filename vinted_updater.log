@@ -435,3 +435,87 @@ Call log:
 21:49:15 - INFO - Relatório salvo em results_20251218_214915.json
 21:49:15 - INFO - Desconectado do navegador (sessão mantida).
 21:49:15 - INFO - Processo finalizado.
+21:53:01 - INFO - Iniciando em modo remoto na porta 9222
+21:53:01 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+21:53:02 - INFO - Conectando a navegador existente em http://localhost:9222...
+21:53:05 - INFO - Conectado ao navegador com sucesso!
+21:53:05 - INFO - Aba ativa selecionada: https://www.vinted.fr/member/203661766
+21:53:05 - INFO - Modo remoto: assumindo sessão logada e perfil aberto.
+21:53:05 - INFO - Itens encontrados no perfil atual: 2
+21:53:05 - INFO - --- Item 1/2 ---
+21:53:05 - INFO - Processando: Item 7786814295...
+21:53:19 - INFO - Alterando preço: €29.8 -> €29.78
+21:53:21 - INFO - ✓ Sucesso: Item 7786814295
+21:53:23 - INFO - --- Item 2/2 ---
+21:53:23 - INFO - Processando: Item 7785779372...
+21:53:36 - INFO - Alterando preço: €19.9 -> €19.88
+21:53:39 - INFO - ✓ Sucesso: Item 7785779372
+21:53:39 - INFO - Relatório salvo em results_20251218_215339.json
+21:53:39 - INFO - Desconectado do navegador (sessão mantida).
+21:53:39 - INFO - Processo finalizado.
+21:58:32 - INFO - Iniciando em modo remoto na porta 9222
+21:58:32 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+21:58:33 - INFO - Conectando a navegador existente em http://localhost:9222...
+21:58:36 - INFO - Conectado ao navegador com sucesso!
+21:58:36 - INFO - Aba ativa selecionada: https://www.vinted.fr/member/203661766
+21:58:36 - INFO - Modo remoto: assumindo sessão logada e perfil aberto.
+21:58:36 - INFO - Itens encontrados no perfil atual: 2
+21:58:36 - INFO - --- Item 1/2 ---
+21:58:36 - INFO - Processando: Item 7786814295...
+21:58:53 - WARNING - Não foi possível abrir edição de Item 7786814295.
+21:58:55 - INFO - --- Item 2/2 ---
+21:58:55 - INFO - Processando: Item 7785779372...
+21:59:13 - WARNING - Não foi possível abrir edição de Item 7785779372.
+21:59:13 - INFO - Relatório salvo em results_20251218_215913.json
+21:59:14 - INFO - Desconectado do navegador (sessão mantida).
+21:59:14 - INFO - Processo finalizado.
+22:05:58 - INFO - Modo Conexão: Certifique-se de iniciar o navegador com '--remote-debugging-port=9222'
+22:06:02 - INFO - Conectando a navegador existente em http://localhost:9222...
+22:06:05 - INFO - Conectado ao navegador com sucesso!
+22:06:06 - INFO - Desconectado do navegador (sessão mantida).
+22:06:06 - INFO - 4 abas encontradas.
+22:06:42 - INFO - Iniciando em modo remoto na porta 9222
+22:06:42 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+22:06:43 - INFO - Conectando a navegador existente em http://localhost:9222...
+22:06:46 - INFO - Conectado ao navegador com sucesso!
+22:06:46 - WARNING - Aba selecionada não encontrada. Usando a aba atual.
+22:06:46 - INFO - Modo remoto: Verificando página atual: https://www.perplexity.ai/sidecar/?copilot=true
+22:06:46 - INFO - Verificando estado da sessão...
+22:06:53 - INFO - Sessão válida encontrada! Login pulado.
+22:06:53 - WARNING - Nenhum link de item encontrado na página atual.
+22:06:53 - WARNING - Nenhum item encontrado.
+22:06:53 - INFO - Desconectado do navegador (sessão mantida).
+22:06:53 - INFO - Processo finalizado.
+22:07:09 - INFO - Iniciando em modo remoto na porta 9222
+22:07:09 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+22:07:10 - INFO - Conectando a navegador existente em http://localhost:9222...
+22:07:13 - INFO - Conectado ao navegador com sucesso!
+22:07:13 - WARNING - Aba selecionada não encontrada. Usando a aba atual.
+22:07:13 - INFO - Modo remoto: assumindo sessão logada e perfil aberto.
+22:07:13 - WARNING - Nenhum link de item encontrado na página atual.
+22:07:13 - WARNING - Nenhum item encontrado.
+22:07:13 - INFO - Desconectado do navegador (sessão mantida).
+22:07:13 - INFO - Processo finalizado.
+22:07:23 - INFO - Conectando a navegador existente em http://localhost:9222...
+22:07:25 - INFO - Conectado ao navegador com sucesso!
+22:07:26 - INFO - Desconectado do navegador (sessão mantida).
+22:07:26 - INFO - 4 abas encontradas.
+22:07:31 - INFO - Iniciando em modo remoto na porta 9222
+22:07:31 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+22:07:32 - INFO - Conectando a navegador existente em http://localhost:9222...
+22:07:35 - INFO - Conectado ao navegador com sucesso!
+22:07:35 - INFO - Aba ativa selecionada: https://www.vinted.fr/member/203661766?tab=closet
+22:07:35 - INFO - Modo remoto: assumindo sessão logada e perfil aberto.
+22:07:35 - INFO - Itens encontrados no perfil atual: 3
+22:07:35 - INFO - --- Item 1/3 ---
+22:07:35 - INFO - Processando: Item 7786814295...
+22:07:52 - WARNING - Não foi possível abrir edição de Item 7786814295.
+22:07:54 - INFO - --- Item 2/3 ---
+22:07:54 - INFO - Processando: Item 7785779372...
+22:08:12 - WARNING - Não foi possível abrir edição de Item 7785779372.
+22:08:14 - INFO - --- Item 3/3 ---
+22:08:14 - INFO - Processando: Item 7785515511...
+22:08:31 - WARNING - Não foi possível abrir edição de Item 7785515511.
+22:08:31 - INFO - Relatório salvo em results_20251218_220831.json
+22:08:32 - INFO - Desconectado do navegador (sessão mantida).
+22:08:32 - INFO - Processo finalizado.

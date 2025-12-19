@@ -437,9 +437,100 @@ class VintedPriceUpdater:
             await self.page.goto(item.url, wait_until="domcontentloaded")
 
             try:
-                edit_button = self.page.get_by_role("button", name="Modifier l'annonce")
-                await edit_button.click(timeout=4000)
+                edit_locator = self.page.locator('[data-testid="item-edit-button"]').filter(has_text="Modifier l'annonce")
+                count_main = await edit_locator.count()
+                if count_main > 1:
+                    self.logger.warning(f"Mais de um botão encontrado (main frame): {count_main}")
+
+                target = edit_locator.first
+                found_in_frame = "main"
+
+                if count_main <= 0:
+                    for frame in self.page.frames:
+                        frame_locator = frame.locator('[data-testid="item-edit-button"]').filter(has_text="Modifier l'annonce")
+                        frame_count = await frame_locator.count()
+                        if frame_count > 0:
+                            if frame_count > 1:
+                                self.logger.warning(f"Mais de um botão encontrado (frame): {frame_count} ({frame.url})")
+                            target = frame_locator.first
+                            found_in_frame = frame.url or "frame"
+                            break
+
+                await target.wait_for(state="visible", timeout=10000)
+                try:
+                    enabled = await target.is_enabled()
+                    if not enabled:
+                        self.logger.warning(f"Botão de editar desabilitado ({found_in_frame}).")
+                        return False
+                except Exception:
+                    pass
+
+                try:
+                    await target.scroll_into_view_if_needed(timeout=5000)
+                except Exception:
+                    pass
+
+                await target.click(timeout=10000)
             except Exception:
+                try:
+                    diag_locator = self.page.locator('[data-testid="item-edit-button"]')
+                    diag_count = await diag_locator.count()
+                    self.logger.warning(f"Falha ao clicar no botão editar. count={diag_count} url={self.page.url}")
+                    if diag_count > 0:
+                        el = diag_locator.first
+                        try:
+                            visible = await el.is_visible()
+                            enabled = await el.is_enabled()
+                            self.logger.warning(f"Estado botão: visible={visible} enabled={enabled}")
+                        except Exception:
+                            pass
+
+                        try:
+                            bbox = await el.bounding_box()
+                            self.logger.warning(f"BoundingBox botão: {bbox}")
+                        except Exception:
+                            bbox = None
+
+                        try:
+                            style = await el.evaluate(
+                                "el => ({"
+                                "display: getComputedStyle(el).display,"
+                                "visibility: getComputedStyle(el).visibility,"
+                                "opacity: getComputedStyle(el).opacity,"
+                                "pointerEvents: getComputedStyle(el).pointerEvents"
+                                "})"
+                            )
+                            self.logger.warning(f"ComputedStyle botão: {style}")
+                        except Exception:
+                            pass
+
+                        if bbox and bbox.get("width") and bbox.get("height"):
+                            try:
+                                overlay = await self.page.evaluate(
+                                    """({selector, x, y}) => {
+                                        const el = document.querySelector(selector);
+                                        if (!el) return { ok: false, reason: "no-element" };
+                                        const top = document.elementFromPoint(x, y);
+                                        return {
+                                          ok: true,
+                                          topTag: top?.tagName || null,
+                                          topTestId: top?.getAttribute?.("data-testid") || null,
+                                          topClasses: top?.className || null,
+                                          isTopTargetOrChild: top === el || el.contains(top),
+                                        };
+                                    }""",
+                                    {
+                                        "selector": '[data-testid="item-edit-button"]',
+                                        "x": bbox["x"] + (bbox["width"] / 2),
+                                        "y": bbox["y"] + (bbox["height"] / 2),
+                                    },
+                                )
+                                self.logger.warning(f"Overlay check: {overlay}")
+                            except Exception:
+                                pass
+                except Exception:
+                    pass
+
                 await self.page.goto(f"https://www.vinted.fr/items/{item.item_id}/edit", wait_until="domcontentloaded")
 
             try:
