@@ -349,3 +349,89 @@ Call log:
 21:11:26 - INFO - Conectado ao navegador com sucesso!
 21:11:27 - INFO - Desconectado do navegador (sessão mantida).
 21:11:27 - INFO - 4 abas encontradas.
+21:19:35 - INFO - Modo Conexão: Certifique-se de iniciar o navegador com '--remote-debugging-port=9222'
+21:19:41 - INFO - Conectando a navegador existente em http://localhost:9222...
+21:19:44 - INFO - Conectado ao navegador com sucesso!
+21:19:44 - INFO - Desconectado do navegador (sessão mantida).
+21:19:44 - INFO - 4 abas encontradas.
+21:19:52 - INFO - Iniciando em modo remoto na porta 9222
+21:19:52 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+21:19:53 - INFO - Conectando a navegador existente em http://localhost:9222...
+21:19:56 - INFO - Conectado ao navegador com sucesso!
+21:19:56 - INFO - Aba ativa selecionada: https://www.vinted.fr/member/203661766
+21:19:56 - INFO - Modo remoto: Verificando página atual: https://www.vinted.fr/member/203661766
+21:19:56 - INFO - Já estamos na página de membro/items. Assumindo logado.
+21:19:56 - INFO - Buscando últimos 10 itens...
+21:20:01 - WARNING - Nenhum item encontrado.
+21:20:01 - INFO - Desconectado do navegador (sessão mantida).
+21:20:01 - INFO - Processo finalizado.
+21:37:32 - INFO - Iniciando em modo remoto na porta 9222
+21:37:32 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+21:37:33 - INFO - Conectando a navegador existente em http://localhost:9222...
+21:37:36 - INFO - Conectado ao navegador com sucesso!
+21:37:36 - INFO - Aba ativa selecionada: https://www.vinted.fr/member/203661766
+21:37:36 - INFO - Modo remoto: Verificando página atual: https://www.vinted.fr/member/203661766
+21:37:36 - INFO - Já estamos na página de membro/items. Assumindo logado.
+21:37:36 - INFO - Buscando últimos 10 itens...
+21:37:41 - WARNING - Nenhum item encontrado.
+21:37:42 - INFO - Desconectado do navegador (sessão mantida).
+21:37:42 - INFO - Processo finalizado.
+21:40:39 - INFO - Iniciando em modo remoto na porta 9222
+21:40:39 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+21:40:40 - INFO - Conectando a navegador existente em http://localhost:9222...
+21:40:43 - INFO - Conectado ao navegador com sucesso!
+21:40:43 - INFO - Aba ativa selecionada: https://www.vinted.fr/member/203661766
+21:40:43 - INFO - Modo remoto: Verificando página atual: https://www.vinted.fr/member/203661766
+21:40:43 - INFO - Já estamos na página de membro/items. Assumindo logado.
+21:40:43 - INFO - Buscando últimos 10 itens...
+21:40:47 - WARNING - Nenhum item encontrado.
+21:40:48 - INFO - Desconectado do navegador (sessão mantida).
+21:40:48 - INFO - Processo finalizado.
+21:46:00 - INFO - Modo Conexão: Certifique-se de iniciar o navegador com '--remote-debugging-port=9222'
+21:46:04 - INFO - Conectando a navegador existente em http://localhost:9222...
+21:46:07 - INFO - Conectado ao navegador com sucesso!
+21:46:07 - INFO - Desconectado do navegador (sessão mantida).
+21:46:07 - INFO - 4 abas encontradas.
+21:46:19 - INFO - Iniciando em modo remoto na porta 9222
+21:46:19 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+21:46:20 - INFO - Conectando a navegador existente em http://localhost:9222...
+21:46:23 - INFO - Conectado ao navegador com sucesso!
+21:46:23 - INFO - Aba ativa selecionada: https://www.vinted.fr/member/203661766
+21:46:23 - INFO - Modo remoto: assumindo sessão logada e perfil aberto.
+21:46:23 - INFO - Itens encontrados no perfil atual: 10
+21:46:23 - INFO - --- Item 1/10 ---
+21:46:23 - INFO - Processando: Item 7786814295...
+21:46:41 - WARNING - Não foi possível abrir edição de Item 7786814295.
+21:46:43 - INFO - --- Item 2/10 ---
+21:46:43 - INFO - Processando: Item 7785779372...
+21:47:00 - WARNING - Não foi possível abrir edição de Item 7785779372.
+21:47:02 - INFO - --- Item 3/10 ---
+21:47:02 - INFO - Processando: Item 7785515511...
+21:47:19 - WARNING - Não foi possível abrir edição de Item 7785515511.
+21:47:21 - INFO - --- Item 4/10 ---
+21:47:21 - INFO - Processando: Item 7785459334...
+21:47:30 - INFO - Alterando preço: €19.0 -> €18.9
+21:47:32 - INFO - ✓ Sucesso: Item 7785459334
+21:47:34 - INFO - --- Item 5/10 ---
+21:47:34 - INFO - Processando: Item 7784269132...
+21:47:43 - INFO - Alterando preço: €50.0 -> €49.9
+21:47:45 - INFO - ✓ Sucesso: Item 7784269132
+21:47:47 - INFO - --- Item 6/10 ---
+21:47:47 - INFO - Processando: Item 7783575355...
+21:48:05 - WARNING - Não foi possível abrir edição de Item 7783575355.
+21:48:07 - INFO - --- Item 7/10 ---
+21:48:07 - INFO - Processando: Item 7781215567...
+21:48:24 - WARNING - Não foi possível abrir edição de Item 7781215567.
+21:48:26 - INFO - --- Item 8/10 ---
+21:48:26 - INFO - Processando: Item 7781110368...
+21:48:44 - WARNING - Não foi possível abrir edição de Item 7781110368.
+21:48:46 - INFO - --- Item 9/10 ---
+21:48:46 - INFO - Processando: Item 7780641064...
+21:48:54 - INFO - Alterando preço: €7.0 -> €6.9
+21:48:55 - INFO - ✓ Sucesso: Item 7780641064
+21:48:57 - INFO - --- Item 10/10 ---
+21:48:57 - INFO - Processando: Item 7780560041...
+21:49:15 - WARNING - Não foi possível abrir edição de Item 7780560041.
+21:49:15 - INFO - Relatório salvo em results_20251218_214915.json
+21:49:15 - INFO - Desconectado do navegador (sessão mantida).
+21:49:15 - INFO - Processo finalizado.

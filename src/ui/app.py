@@ -22,6 +22,7 @@ class VintedApp(ctk.CTk):
         self.stop_event = asyncio.Event()
         self.log_queue = queue.Queue()
         self.logger = setup_logger(self.log_queue)
+        self.remote_tabs = []
 
         # Layout
         self._create_widgets()
@@ -114,6 +115,34 @@ class VintedApp(ctk.CTk):
         self.combo_tabs = ctk.CTkComboBox(self.frame_connect, width=300, values=[])
         self.combo_tabs.pack(side="left", padx=5, fill="x", expand=True)
 
+        # --- Frame de Ações ---
+        self.frame_actions = ctk.CTkFrame(self)
+        self.frame_actions.pack(pady=10, padx=10, fill="x")
+
+        self.btn_start = ctk.CTkButton(
+            self.frame_actions,
+            text="INICIAR AUTOMAÇÃO",
+            command=self.start_process,
+            fg_color="green",
+            hover_color="darkgreen",
+        )
+        self.btn_start.pack(side="left", padx=10, expand=True, fill="x")
+
+        self.btn_stop = ctk.CTkButton(
+            self.frame_actions,
+            text="PARAR",
+            command=self.stop_process,
+            state="disabled",
+            fg_color="red",
+            hover_color="darkred",
+        )
+        self.btn_stop.pack(side="right", padx=10, expand=True, fill="x")
+
+        # --- Área de Logs ---
+        self.textbox_log = ctk.CTkTextbox(self, width=780, height=350)
+        self.textbox_log.pack(pady=10, padx=10, fill="both", expand=True)
+        self.textbox_log.configure(state="disabled")
+
     def _on_mode_change(self):
         """Alterna visibilidade de opções baseada no modo."""
         mode = self.var_mode.get()
@@ -121,14 +150,19 @@ class VintedApp(ctk.CTk):
             self.frame_connect.grid()
             self.frame_auth.pack_forget() # Opcional: Esconder auth se já estiver logado
             self.logger.info("Modo Conexão: Certifique-se de iniciar o navegador com '--remote-debugging-port=9222'")
+            self.btn_start.configure(state="disabled")
         else:
             self.frame_connect.grid_remove()
             self.frame_auth.pack(pady=10, padx=10, fill="x", before=self.frame_config)
+            self.remote_tabs = []
+            self.combo_tabs.configure(values=[])
+            self.btn_start.configure(state="normal")
 
     def _scan_tabs(self):
         """Busca abas abertas no navegador remoto."""
         try:
             port = int(self.entry_port.get())
+            self.btn_start.configure(state="disabled")
             
             # Executa busca em thread separada para não travar UI
             def run_scan():
@@ -153,11 +187,14 @@ class VintedApp(ctk.CTk):
                 
                 # Atualiza UI
                 if tabs:
+                    self.remote_tabs = tabs
                     values = [f"{t['title']} ({t['url']})" for t in tabs]
                     self.after(0, lambda: self.combo_tabs.configure(values=values))
                     self.after(0, lambda: self.combo_tabs.set(values[0]))
+                    self.after(0, lambda: self.btn_start.configure(state="normal"))
                     self.logger.info(f"{len(tabs)} abas encontradas.")
                 else:
+                    self.remote_tabs = []
                     self.logger.warning("Nenhuma aba encontrada ou erro na conexão.")
 
             threading.Thread(target=run_scan, daemon=True).start()
@@ -207,6 +244,7 @@ class VintedApp(ctk.CTk):
         
         mode = self.var_mode.get()
         remote_port = None
+        remote_tab_url = None
         
         if mode == "new":
             if not email or not password:
@@ -219,6 +257,21 @@ class VintedApp(ctk.CTk):
                 self.logger.info(f"Iniciando em modo remoto na porta {remote_port}")
             except ValueError:
                 self.logger.error("Porta inválida.")
+                return
+
+            selected = self.combo_tabs.get().strip()
+            if not self.remote_tabs or not selected:
+                self.logger.error("Busque as abas e selecione uma antes de iniciar.")
+                return
+
+            for tab in self.remote_tabs:
+                label = f"{tab.get('title', '')} ({tab.get('url', '')})"
+                if label == selected:
+                    remote_tab_url = tab.get("url") or None
+                    break
+
+            if not remote_tab_url:
+                self.logger.error("Não foi possível resolver a aba selecionada. Faça 'Buscar Abas' novamente.")
                 return
 
         try:
@@ -259,7 +312,7 @@ class VintedApp(ctk.CTk):
         
         thread = threading.Thread(
             target=self._run_async_loop,
-            args=(email, password, decrease, limit, headless_val, browser_type, executable_path, remote_port),
+            args=(email, password, decrease, limit, headless_val, browser_type, executable_path, remote_port, remote_tab_url),
             daemon=True
         )
         thread.start()
@@ -282,7 +335,7 @@ class VintedApp(ctk.CTk):
         self.btn_start.configure(state=state)
         self.btn_stop.configure(state="normal" if not enable else "disabled")
 
-    def _run_async_loop(self, email, password, decrease, limit, headless, browser_type, executable_path, remote_port=None):
+    def _run_async_loop(self, email, password, decrease, limit, headless, browser_type, executable_path, remote_port=None, remote_tab_url=None):
         """Executa o loop asyncio."""
         try:
             updater = VintedPriceUpdater(
@@ -294,7 +347,8 @@ class VintedApp(ctk.CTk):
                 stop_event=self.stop_event,
                 browser_type=browser_type,
                 executable_path=executable_path,
-                remote_debugging_port=remote_port
+                remote_debugging_port=remote_port,
+                active_tab_url=remote_tab_url,
             )
             
             asyncio.run(updater.run(limit=limit))

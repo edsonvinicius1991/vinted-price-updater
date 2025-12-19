@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import re
 import urllib.request
 import urllib.error
 from datetime import datetime
@@ -26,7 +27,8 @@ class VintedPriceUpdater:
         stop_event: Optional[asyncio.Event] = None,
         browser_type: str = "chromium",
         executable_path: Optional[str] = None,
-        remote_debugging_port: Optional[int] = None
+        remote_debugging_port: Optional[int] = None,
+        active_tab_url: Optional[str] = None,
     ):
         self.email = email
         self.password = password
@@ -37,6 +39,7 @@ class VintedPriceUpdater:
         self.browser_type = browser_type.lower()
         self.executable_path = executable_path
         self.remote_debugging_port = remote_debugging_port
+        self.active_tab_url = active_tab_url
         self.session_manager = SessionManager()
         
         self.playwright = None
@@ -187,6 +190,40 @@ class VintedPriceUpdater:
         self.page = pages[tab_index]
         self.context = self.page.context
 
+    async def set_active_page_by_url(self, url: str) -> bool:
+        if not self.browser:
+            raise RuntimeError("Browser não inicializado.")
+
+        contexts: List[BrowserContext] = []
+        if self.browser.contexts:
+            contexts = list(self.browser.contexts)
+        elif self.context:
+            contexts = [self.context]
+
+        pages: List[Page] = []
+        for ctx in contexts:
+            pages.extend(list(ctx.pages))
+
+        for page in pages:
+            try:
+                if (page.url or "") == url:
+                    self.page = page
+                    self.context = page.context
+                    return True
+            except Exception:
+                continue
+
+        for page in pages:
+            try:
+                if url and url in (page.url or ""):
+                    self.page = page
+                    self.context = page.context
+                    return True
+            except Exception:
+                continue
+
+        return False
+
     async def close_browser(self):
         """Fecha o navegador de forma segura."""
         # Se estiver em modo CDP (navegador existente), apenas desconecta
@@ -224,6 +261,10 @@ class VintedPriceUpdater:
         """Realiza login na conta Vinted."""
         try:
             if await self._check_stop(): return False
+
+            if self.remote_debugging_port and self.page and "/member/" in (self.page.url or ""):
+                self.logger.info("Modo remoto: assumindo sessão logada e perfil aberto.")
+                return True
 
             # Se estivermos conectados a um browser existente, verificamos a URL atual
             if self.remote_debugging_port and self.page:
@@ -293,6 +334,47 @@ class VintedPriceUpdater:
             self.logger.error(f"Exceção durante login: {e}")
             return False
 
+    async def fetch_items_from_profile_page(self, limit: int = 10) -> List[VintedItem]:
+        try:
+            if await self._check_stop():
+                return []
+
+            if not self.page:
+                return []
+
+            locator = self.page.locator('a[href*="/items/"]')
+            count = await locator.count()
+            if count <= 0:
+                self.logger.warning("Nenhum link de item encontrado na página atual.")
+                return []
+
+            item_ids: List[str] = []
+            urls: List[str] = []
+            for i in range(count):
+                href = await locator.nth(i).get_attribute("href")
+                if not href:
+                    continue
+                match = re.search(r"/items/(\d+)", href)
+                if not match:
+                    continue
+                item_id = match.group(1)
+                if item_id in item_ids:
+                    continue
+                item_ids.append(item_id)
+                urls.append(f"https://www.vinted.fr/items/{item_id}")
+                if len(item_ids) >= limit:
+                    break
+
+            self.items = [
+                VintedItem(item_id=item_id, title=f"Item {item_id}", current_price=0.0, url=url)
+                for item_id, url in zip(item_ids, urls)
+            ]
+            self.logger.info(f"Itens encontrados no perfil atual: {len(self.items)}")
+            return self.items
+        except Exception:
+            self.logger.exception("Erro ao buscar itens a partir do perfil")
+            return []
+
     async def fetch_items(self, limit: int = 10) -> List[VintedItem]:
         """Busca os itens do usuário."""
         try:
@@ -348,36 +430,56 @@ class VintedPriceUpdater:
         """Atualiza o preço de um único item."""
         try:
             self.logger.info(f"Processando: {item.title}...")
-            
-            # Navega direto para edição
-            await self.page.goto(f"https://www.vinted.fr/items/{item.item_id}/edit", wait_until="networkidle")
-            
-            try:
-                await self.page.wait_for_selector("input[id='price']", timeout=5000)
-            except:
-                self.logger.warning(f"Não foi possível editar {item.title}. Talvez já vendido?")
+
+            if not self.page:
                 return False
 
-            price_input = await self.page.query_selector("input[id='price']")
-            await price_input.click()
-            await price_input.fill(str(item.new_price))
-            
-            self.logger.info(f"Alterando preço: €{item.current_price} -> €{item.new_price}")
-            
-            # Submit
-            await self.page.click("button:has-text('Valider')")
-            await self.page.wait_for_url("**/member/**", wait_until="networkidle")
+            await self.page.goto(item.url, wait_until="domcontentloaded")
+
+            try:
+                edit_button = self.page.get_by_role("button", name="Modifier l'annonce")
+                await edit_button.click(timeout=4000)
+            except Exception:
+                await self.page.goto(f"https://www.vinted.fr/items/{item.item_id}/edit", wait_until="domcontentloaded")
+
+            try:
+                await self.page.wait_for_selector("input#price", timeout=15000)
+            except Exception:
+                self.logger.warning(f"Não foi possível abrir edição de {item.title}.")
+                return False
+
+            current_price_str = await self.page.input_value("input#price")
+            clean_price = (current_price_str or "").replace("€", "").replace(",", ".").strip()
+            try:
+                current_price = float(clean_price)
+            except Exception:
+                self.logger.warning(f"Preço atual inválido para {item.title}: {current_price_str}")
+                return False
+
+            new_price = round(current_price - float(self.price_decrease), 2)
+            if new_price <= 0:
+                self.logger.warning(f"Novo preço inválido para {item.title}: {new_price}")
+                return False
+
+            formatted_price = f"{new_price:.2f}".replace(".", ",")
+            await self.page.fill("input#price", formatted_price)
+
+            self.logger.info(f"Alterando preço: €{current_price} -> €{new_price}")
+
+            validate_button = self.page.get_by_role("button", name="Valider")
+            await validate_button.click()
+            await self.page.wait_for_timeout(1200)
             
             self.results['success'].append({
                 'title': item.title,
-                'old': item.current_price,
-                'new': item.new_price
+                'old': current_price,
+                'new': new_price
             })
             self.logger.info(f"✓ Sucesso: {item.title}")
             return True
 
         except Exception as e:
-            self.logger.error(f"✗ Falha em {item.title}: {e}")
+            self.logger.exception(f"✗ Falha em {item.title}")
             self.results['failed'].append({'title': item.title, 'error': str(e)})
             return False
 
@@ -385,10 +487,21 @@ class VintedPriceUpdater:
         """Fluxo principal de execução."""
         try:
             await self.init_browser()
+            if self.remote_debugging_port and self.active_tab_url:
+                selected = await self.set_active_page_by_url(self.active_tab_url)
+                if selected:
+                    self.logger.info(f"Aba ativa selecionada: {self.page.url}")
+                else:
+                    self.logger.warning("Aba selecionada não encontrada. Usando a aba atual.")
+
             if not await self.login():
                 return
-            
-            items = await self.fetch_items(limit)
+
+            if self.remote_debugging_port and self.page and "/member/" in (self.page.url or ""):
+                items = await self.fetch_items_from_profile_page(limit)
+            else:
+                items = await self.fetch_items(limit)
+
             if not items:
                 self.logger.warning("Nenhum item encontrado.")
                 return
