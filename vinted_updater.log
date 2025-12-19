@@ -1,0 +1,351 @@
+19:24:45 - ERROR - Erro ao inicializar navegador: BrowserType.launch: headless: expected boolean, got number
+19:24:45 - ERROR - Erro crítico no processo: BrowserType.launch: headless: expected boolean, got number
+19:24:45 - INFO - Navegador fechado.
+19:24:45 - INFO - Processo finalizado.
+19:25:28 - ERROR - Erro ao inicializar navegador: BrowserType.launch: headless: expected boolean, got number
+19:25:28 - ERROR - Erro crítico no processo: BrowserType.launch: headless: expected boolean, got number
+19:25:28 - INFO - Navegador fechado.
+19:25:28 - INFO - Processo finalizado.
+19:25:41 - ERROR - Erro ao inicializar navegador: BrowserType.launch: headless: expected boolean, got number
+19:25:41 - ERROR - Erro crítico no processo: BrowserType.launch: headless: expected boolean, got number
+19:25:41 - INFO - Navegador fechado.
+19:25:41 - INFO - Processo finalizado.
+19:25:57 - ERROR - Erro ao inicializar navegador: BrowserType.launch: headless: expected boolean, got number
+19:25:57 - ERROR - Erro crítico no processo: BrowserType.launch: headless: expected boolean, got number
+19:25:57 - INFO - Navegador fechado.
+19:25:57 - INFO - Processo finalizado.
+19:26:44 - ERROR - Email e Senha são obrigatórios!
+19:26:55 - ERROR - Erro ao inicializar navegador: BrowserType.launch: headless: expected boolean, got number
+19:26:55 - ERROR - Erro crítico no processo: BrowserType.launch: headless: expected boolean, got number
+19:26:55 - INFO - Navegador fechado.
+19:26:55 - INFO - Processo finalizado.
+19:27:33 - ERROR - Erro ao inicializar navegador: BrowserType.launch: headless: expected boolean, got number
+19:27:33 - ERROR - Erro crítico no processo: BrowserType.launch: headless: expected boolean, got number
+19:27:33 - INFO - Navegador fechado.
+19:27:33 - INFO - Processo finalizado.
+19:29:27 - ERROR - Erro ao inicializar navegador: BrowserType.launch: headless: expected boolean, got number
+19:29:27 - ERROR - Erro crítico no processo: BrowserType.launch: headless: expected boolean, got number
+19:29:27 - INFO - Navegador fechado.
+19:29:27 - INFO - Processo finalizado.
+19:30:01 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+19:30:01 - INFO - DEBUG: Iniciando browser com headless=False (type: <class 'bool'>)
+19:30:06 - INFO - Navegador inicializado.
+19:30:06 - INFO - Acessando página de login...
+19:30:40 - ERROR - Exceção durante login: Page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator("button[id='user-menu-button']")
+
+19:30:41 - INFO - Navegador fechado.
+19:30:41 - INFO - Processo finalizado.
+19:30:50 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+19:30:50 - INFO - DEBUG: Iniciando browser com headless=False (type: <class 'bool'>)
+19:30:52 - INFO - Navegador inicializado.
+19:30:52 - INFO - Acessando página de login...
+19:31:33 - ERROR - Exceção durante login: Page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator("button[id='user-menu-button']")
+
+19:31:34 - INFO - Navegador fechado.
+19:31:34 - INFO - Processo finalizado.
+19:31:38 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+19:31:38 - INFO - DEBUG: Iniciando browser com headless=False (type: <class 'bool'>)
+19:31:40 - INFO - Navegador inicializado.
+19:31:40 - INFO - Acessando página de login...
+19:32:16 - ERROR - Exceção durante login: Page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator("button[id='user-menu-button']")
+
+19:32:16 - INFO - Navegador fechado.
+19:32:16 - INFO - Processo finalizado.
+19:39:56 - ERROR - Email e Senha são obrigatórios!
+19:44:47 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+19:44:47 - ERROR - Erro na thread principal: VintedPriceUpdater.__init__() got an unexpected keyword argument 'browser_type'
+19:44:52 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+19:44:52 - ERROR - Erro na thread principal: VintedPriceUpdater.__init__() got an unexpected keyword argument 'browser_type'
+19:45:06 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+19:45:06 - ERROR - Erro na thread principal: VintedPriceUpdater.__init__() got an unexpected keyword argument 'browser_type'
+19:47:09 - ERROR - Email e Senha são obrigatórios!
+19:47:20 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+19:47:20 - INFO - DEBUG: Iniciando browser chromium (headless=False)
+19:47:21 - INFO - Usando executável customizado: C:\Users\User\AppData\Local\Perplexity\Comet\Application\comet.exe
+19:47:25 - INFO - Navegador chromium inicializado.
+19:47:25 - INFO - Verificando estado da sessão...
+19:47:26 - ERROR - Exceção durante login: Page.goto: net::ERR_ABORTED at https://www.vinted.fr/
+Call log:
+  - navigating to "https://www.vinted.fr/", waiting until "networkidle"
+
+19:47:27 - INFO - Navegador fechado.
+19:47:27 - INFO - Processo finalizado.
+19:47:31 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+19:47:31 - INFO - DEBUG: Iniciando browser chromium (headless=False)
+19:47:32 - INFO - Usando executável customizado: C:\Users\User\AppData\Local\Perplexity\Comet\Application\comet.exe
+19:47:33 - INFO - Navegador chromium inicializado.
+19:47:33 - INFO - Verificando estado da sessão...
+19:47:33 - ERROR - Exceção durante login: Page.goto: net::ERR_ABORTED at https://www.vinted.fr/
+Call log:
+  - navigating to "https://www.vinted.fr/", waiting until "networkidle"
+
+19:47:35 - INFO - Navegador fechado.
+19:47:35 - INFO - Processo finalizado.
+19:50:01 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+19:50:01 - INFO - DEBUG: Iniciando browser chromium (headless=False)
+19:50:02 - INFO - Usando executável customizado: C:\Users\User\AppData\Local\Perplexity\Comet\Application\comet.exe
+19:50:03 - INFO - Navegador chromium inicializado.
+19:50:03 - INFO - Verificando estado da sessão...
+19:50:03 - ERROR - Exceção durante login: Page.goto: net::ERR_ABORTED at https://www.vinted.fr/
+Call log:
+  - navigating to "https://www.vinted.fr/", waiting until "networkidle"
+
+19:50:05 - INFO - Navegador fechado.
+19:50:05 - INFO - Processo finalizado.
+20:16:12 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+20:16:12 - INFO - DEBUG: Iniciando browser edge (headless=False)
+20:16:16 - INFO - Navegador edge inicializado.
+20:16:16 - INFO - Verificando estado da sessão...
+20:16:20 - INFO - Sessão válida encontrada! Login pulado.
+20:16:20 - INFO - Buscando últimos 10 itens...
+20:16:25 - WARNING - Nenhum item encontrado.
+20:16:26 - INFO - Navegador fechado.
+20:16:26 - INFO - Processo finalizado.
+20:36:49 - INFO - Modo Conexão: Certifique-se de iniciar o navegador com '--remote-debugging-port=9222'
+20:36:53 - INFO - Conectando a navegador existente em http://localhost:9222...
+20:36:53 - ERROR - Falha ao conectar via CDP: BrowserType.connect_over_cdp: connect ECONNREFUSED ::1:9222
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+
+20:36:53 - ERROR - Erro ao inicializar navegador: BrowserType.connect_over_cdp: connect ECONNREFUSED ::1:9222
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+
+20:36:53 - ERROR - Erro ao buscar abas: BrowserType.connect_over_cdp: connect ECONNREFUSED ::1:9222
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+
+20:36:53 - WARNING - Nenhuma aba encontrada ou erro na conexão.
+20:37:12 - INFO - Conectando a navegador existente em http://localhost:9222...
+20:37:12 - ERROR - Falha ao conectar via CDP: BrowserType.connect_over_cdp: connect ECONNREFUSED ::1:9222
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+
+20:37:12 - ERROR - Erro ao inicializar navegador: BrowserType.connect_over_cdp: connect ECONNREFUSED ::1:9222
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+
+20:37:12 - ERROR - Erro ao buscar abas: BrowserType.connect_over_cdp: connect ECONNREFUSED ::1:9222
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+
+20:37:12 - WARNING - Nenhuma aba encontrada ou erro na conexão.
+20:37:12 - INFO - Conectando a navegador existente em http://localhost:9222...
+20:37:13 - ERROR - Falha ao conectar via CDP: BrowserType.connect_over_cdp: connect ECONNREFUSED ::1:9222
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+
+20:37:13 - ERROR - Erro ao inicializar navegador: BrowserType.connect_over_cdp: connect ECONNREFUSED ::1:9222
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+
+20:37:13 - ERROR - Erro ao buscar abas: BrowserType.connect_over_cdp: connect ECONNREFUSED ::1:9222
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+
+20:37:13 - WARNING - Nenhuma aba encontrada ou erro na conexão.
+20:37:18 - INFO - Modo Conexão: Certifique-se de iniciar o navegador com '--remote-debugging-port=9222'
+20:39:00 - INFO - Conectando a navegador existente em http://localhost:9222...
+20:39:02 - INFO - Conectado ao navegador com sucesso!
+20:39:02 - ERROR - Erro ao buscar abas: 'VintedPriceUpdater' object has no attribute 'get_open_tabs'
+20:39:02 - WARNING - Nenhuma aba encontrada ou erro na conexão.
+20:39:27 - INFO - Conectando a navegador existente em http://localhost:9222...
+20:39:35 - INFO - Conectando a navegador existente em http://localhost:9222...
+20:39:37 - INFO - Modo Conexão: Certifique-se de iniciar o navegador com '--remote-debugging-port=9222'
+20:39:39 - INFO - Conectando a navegador existente em http://localhost:9222...
+20:39:51 - INFO - Modo Conexão: Certifique-se de iniciar o navegador com '--remote-debugging-port=9222'
+20:39:54 - INFO - Conectando a navegador existente em http://localhost:9222...
+20:42:54 - ERROR - Falha ao conectar via CDP: BrowserType.connect_over_cdp: Timeout 180000ms exceeded.
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+  - <ws connecting> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+  - <ws connected> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+
+20:42:54 - ERROR - Erro ao inicializar navegador: BrowserType.connect_over_cdp: Timeout 180000ms exceeded.
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+  - <ws connecting> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+  - <ws connected> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+
+20:42:54 - ERROR - Erro ao buscar abas: BrowserType.connect_over_cdp: Timeout 180000ms exceeded.
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+  - <ws connecting> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+  - <ws connected> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+
+20:42:54 - WARNING - Nenhuma aba encontrada ou erro na conexão.
+20:44:09 - INFO - Conectando a navegador existente em http://localhost:9222...
+20:44:30 - INFO - Modo Conexão: Certifique-se de iniciar o navegador com '--remote-debugging-port=9222'
+20:44:32 - INFO - Conectando a navegador existente em http://localhost:9222...
+20:47:32 - ERROR - Falha ao conectar via CDP: BrowserType.connect_over_cdp: Timeout 180000ms exceeded.
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+  - <ws connecting> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+  - <ws connected> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+
+20:47:32 - ERROR - Erro ao inicializar navegador: BrowserType.connect_over_cdp: Timeout 180000ms exceeded.
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+  - <ws connecting> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+  - <ws connected> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+
+20:47:32 - ERROR - Erro ao buscar abas: BrowserType.connect_over_cdp: Timeout 180000ms exceeded.
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+  - <ws connecting> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+  - <ws connected> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+
+20:47:32 - WARNING - Nenhuma aba encontrada ou erro na conexão.
+20:50:06 - INFO - Conectando a navegador existente em http://localhost:9222...
+20:50:07 - INFO - Conectando a navegador existente em http://localhost:9222...
+20:50:16 - INFO - Conectando a navegador existente em http://localhost:9222...
+20:51:02 - INFO - Iniciando em modo remoto na porta 9222
+20:51:02 - INFO - DEBUG: Headless Checkbox Raw: 0 (<class 'int'>) -> Converted: False (<class 'bool'>)
+20:51:03 - INFO - DEBUG: Iniciando browser chromium (headless=False)
+20:51:03 - INFO - Usando executável customizado: C:\Users\User\AppData\Local\Perplexity\Comet\Application\comet.exe
+20:51:04 - INFO - Navegador chromium inicializado.
+20:51:04 - INFO - Verificando estado da sessão...
+20:51:06 - ERROR - Exceção durante login: Page.goto: Navigation to "https://www.vinted.fr/" is interrupted by another navigation to "about:blank"
+Call log:
+  - navigating to "https://www.vinted.fr/", waiting until "networkidle"
+
+20:51:07 - INFO - Navegador fechado.
+20:51:07 - INFO - Processo finalizado.
+20:52:29 - INFO - Modo Conexão: Certifique-se de iniciar o navegador com '--remote-debugging-port=9222'
+20:52:33 - INFO - Conectando a navegador existente em http://localhost:9222...
+20:52:33 - ERROR - Não foi possível encontrar navegador na porta 9222.
+20:52:33 - ERROR - DICA: Inicie o Chrome/Edge com: --remote-debugging-port=9222
+20:52:33 - ERROR - Erro de conexão: name 'urllib' is not defined
+20:52:33 - ERROR - Erro ao inicializar navegador: Navegador não detectado. Verifique se ele foi iniciado com a porta de debug correta.
+20:52:33 - ERROR - Erro ao buscar abas: Navegador não detectado. Verifique se ele foi iniciado com a porta de debug correta.
+20:52:33 - WARNING - Nenhuma aba encontrada ou erro na conexão.
+20:52:43 - INFO - Conectando a navegador existente em http://localhost:9222...
+20:52:43 - ERROR - Não foi possível encontrar navegador na porta 9222.
+20:52:43 - ERROR - DICA: Inicie o Chrome/Edge com: --remote-debugging-port=9222
+20:52:43 - ERROR - Erro de conexão: name 'urllib' is not defined
+20:52:43 - ERROR - Erro ao inicializar navegador: Navegador não detectado. Verifique se ele foi iniciado com a porta de debug correta.
+20:52:43 - ERROR - Erro ao buscar abas: Navegador não detectado. Verifique se ele foi iniciado com a porta de debug correta.
+20:52:43 - WARNING - Nenhuma aba encontrada ou erro na conexão.
+20:52:44 - INFO - Conectando a navegador existente em http://localhost:9222...
+20:52:44 - ERROR - Não foi possível encontrar navegador na porta 9222.
+20:52:44 - ERROR - DICA: Inicie o Chrome/Edge com: --remote-debugging-port=9222
+20:52:44 - ERROR - Erro de conexão: name 'urllib' is not defined
+20:52:44 - ERROR - Erro ao inicializar navegador: Navegador não detectado. Verifique se ele foi iniciado com a porta de debug correta.
+20:52:44 - ERROR - Erro ao buscar abas: Navegador não detectado. Verifique se ele foi iniciado com a porta de debug correta.
+20:52:44 - WARNING - Nenhuma aba encontrada ou erro na conexão.
+20:54:37 - INFO - Conectando a navegador existente em http://localhost:9222...
+20:54:37 - ERROR - Não foi possível encontrar navegador na porta 9222.
+20:54:37 - ERROR - DICA: Inicie o Chrome/Edge com: --remote-debugging-port=9222
+20:54:37 - ERROR - Erro de conexão: name 'urllib' is not defined
+20:54:37 - ERROR - Erro ao inicializar navegador: Navegador não detectado. Verifique se ele foi iniciado com a porta de debug correta.
+20:54:37 - ERROR - Erro ao buscar abas: Navegador não detectado. Verifique se ele foi iniciado com a porta de debug correta.
+20:54:37 - WARNING - Nenhuma aba encontrada ou erro na conexão.
+20:54:39 - INFO - Conectando a navegador existente em http://localhost:9222...
+20:54:39 - ERROR - Não foi possível encontrar navegador na porta 9222.
+20:54:39 - ERROR - DICA: Inicie o Chrome/Edge com: --remote-debugging-port=9222
+20:54:39 - ERROR - Erro de conexão: name 'urllib' is not defined
+20:54:39 - ERROR - Erro ao inicializar navegador: Navegador não detectado. Verifique se ele foi iniciado com a porta de debug correta.
+20:54:39 - ERROR - Erro ao buscar abas: Navegador não detectado. Verifique se ele foi iniciado com a porta de debug correta.
+20:54:39 - WARNING - Nenhuma aba encontrada ou erro na conexão.
+20:58:53 - INFO - Modo Conexão: Certifique-se de iniciar o navegador com '--remote-debugging-port=9222'
+20:58:55 - INFO - Conectando a navegador existente em http://localhost:9222...
+20:59:02 - ERROR - Falha ao conectar via CDP: BrowserType.connect_over_cdp: Timeout 5000ms exceeded.
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+  - <ws connecting> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+  - <ws connected> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+
+20:59:02 - ERROR - Erro ao inicializar navegador: BrowserType.connect_over_cdp: Timeout 5000ms exceeded.
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+  - <ws connecting> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+  - <ws connected> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+
+20:59:02 - ERROR - Erro ao buscar abas: BrowserType.connect_over_cdp: Timeout 5000ms exceeded.
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+  - <ws connecting> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+  - <ws connected> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+
+20:59:03 - WARNING - Nenhuma aba encontrada ou erro na conexão.
+21:02:10 - INFO - Conectando a navegador existente em http://localhost:9222...
+21:02:11 - INFO - Conectando a navegador existente em http://localhost:9222...
+21:02:17 - ERROR - Falha ao conectar via CDP: BrowserType.connect_over_cdp: Timeout 5000ms exceeded.
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+  - <ws connecting> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+  - <ws connected> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+
+21:02:17 - ERROR - Erro ao inicializar navegador: BrowserType.connect_over_cdp: Timeout 5000ms exceeded.
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+  - <ws connecting> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+  - <ws connected> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+
+21:02:17 - ERROR - Erro ao buscar abas: BrowserType.connect_over_cdp: Timeout 5000ms exceeded.
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+  - <ws connecting> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+  - <ws connected> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+
+21:02:17 - WARNING - Nenhuma aba encontrada ou erro na conexão.
+21:02:18 - ERROR - Falha ao conectar via CDP: BrowserType.connect_over_cdp: Timeout 5000ms exceeded.
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+  - <ws connecting> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+  - <ws connected> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+
+21:02:18 - ERROR - Erro ao inicializar navegador: BrowserType.connect_over_cdp: Timeout 5000ms exceeded.
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+  - <ws connecting> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+  - <ws connected> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+
+21:02:18 - ERROR - Erro ao buscar abas: BrowserType.connect_over_cdp: Timeout 5000ms exceeded.
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+  - <ws connecting> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+  - <ws connected> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+
+21:02:18 - WARNING - Nenhuma aba encontrada ou erro na conexão.
+21:03:12 - INFO - Modo Conexão: Certifique-se de iniciar o navegador com '--remote-debugging-port=9222'
+21:03:15 - INFO - Conectando a navegador existente em http://localhost:9222...
+21:03:22 - ERROR - Falha ao conectar via CDP: BrowserType.connect_over_cdp: Timeout 5000ms exceeded.
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+  - <ws connecting> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+  - <ws connected> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+
+21:03:22 - ERROR - Erro ao inicializar navegador: BrowserType.connect_over_cdp: Timeout 5000ms exceeded.
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+  - <ws connecting> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+  - <ws connected> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+
+21:03:22 - ERROR - Erro ao buscar abas: BrowserType.connect_over_cdp: Timeout 5000ms exceeded.
+Call log:
+  - <ws preparing> retrieving websocket url from http://localhost:9222
+  - <ws connecting> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+  - <ws connected> ws://localhost:9222/devtools/browser/1af66333-836c-4817-9eea-0a322b22284d
+
+21:03:22 - WARNING - Nenhuma aba encontrada ou erro na conexão.
+21:04:22 - INFO - Modo Conexão: Certifique-se de iniciar o navegador com '--remote-debugging-port=9222'
+21:04:25 - INFO - Conectando a navegador existente em http://localhost:9222...
+21:04:28 - INFO - Conectado ao navegador com sucesso!
+21:04:28 - ERROR - Erro ao buscar abas: 'VintedPriceUpdater' object has no attribute 'get_open_tabs'
+21:04:28 - WARNING - Nenhuma aba encontrada ou erro na conexão.
+21:11:03 - INFO - Conectando a navegador existente em http://localhost:9222...
+21:11:05 - INFO - Conectado ao navegador com sucesso!
+21:11:05 - ERROR - Erro ao buscar abas: 'VintedPriceUpdater' object has no attribute 'get_open_tabs'
+21:11:05 - WARNING - Nenhuma aba encontrada ou erro na conexão.
+21:11:21 - INFO - Modo Conexão: Certifique-se de iniciar o navegador com '--remote-debugging-port=9222'
+21:11:23 - INFO - Conectando a navegador existente em http://localhost:9222...
+21:11:26 - INFO - Conectado ao navegador com sucesso!
+21:11:27 - INFO - Desconectado do navegador (sessão mantida).
+21:11:27 - INFO - 4 abas encontradas.

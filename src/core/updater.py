@@ -1,0 +1,423 @@
+import asyncio
+import json
+import logging
+import urllib.request
+import urllib.error
+from datetime import datetime
+from typing import List, Optional, Dict, Any
+from playwright.async_api import async_playwright, Page, Browser, BrowserContext
+
+from src.core.models import VintedItem
+from src.utils.security import SessionManager
+
+class VintedPriceUpdater:
+    """
+    Classe core para atualização de preços no Vinted.
+    Gerencia a automação do browser via Playwright.
+    """
+    
+    def __init__(
+        self,
+        email: str,
+        password: str,
+        logger: logging.Logger,
+        headless: bool = True,
+        price_decrease: float = 0.10,
+        stop_event: Optional[asyncio.Event] = None,
+        browser_type: str = "chromium",
+        executable_path: Optional[str] = None,
+        remote_debugging_port: Optional[int] = None
+    ):
+        self.email = email
+        self.password = password
+        self.logger = logger
+        self.headless = headless
+        self.price_decrease = price_decrease
+        self.stop_event = stop_event or asyncio.Event()
+        self.browser_type = browser_type.lower()
+        self.executable_path = executable_path
+        self.remote_debugging_port = remote_debugging_port
+        self.session_manager = SessionManager()
+        
+        self.playwright = None
+        self.browser: Optional[Browser] = None
+        self.context: Optional[BrowserContext] = None
+        self.page: Optional[Page] = None
+        self.items: List[VintedItem] = []
+        
+        self.results = {
+            'success': [],
+            'failed': [],
+            'skipped': []
+        }
+
+    async def _check_stop(self) -> bool:
+        """Verifica se a execução deve parar."""
+        if self.stop_event.is_set():
+            self.logger.warning("Operação interrompida pelo usuário.")
+            return True
+        return False
+
+    async def init_browser(self):
+        """Inicializa o navegador Playwright (Launch ou Connect)."""
+        try:
+            self.playwright = await async_playwright().start()
+
+            # MODO 1: Conectar a navegador existente (CDP)
+            if self.remote_debugging_port:
+                cdp_url = f"http://localhost:{self.remote_debugging_port}"
+                self.logger.info(f"Conectando a navegador existente em {cdp_url}...")
+                
+                # Pre-check: Verificar se a porta está acessível
+                try:
+                    with urllib.request.urlopen(f"{cdp_url}/json/version", timeout=2) as response:
+                        if response.status != 200:
+                            raise Exception(f"Status HTTP {response.status}")
+                except Exception as e:
+                    self.logger.error(f"Não foi possível encontrar navegador na porta {self.remote_debugging_port}.")
+                    self.logger.error(f"DICA: Inicie o Chrome/Edge com: --remote-debugging-port={self.remote_debugging_port}")
+                    self.logger.error(f"Erro de conexão: {e}")
+                    raise Exception("Navegador não detectado. Verifique se ele foi iniciado com a porta de debug correta.")
+
+                try:
+                    # Tenta conectar via Chromium (funciona para Chrome/Edge/Brave baseados em Chromium)
+                    self.browser = await self.playwright.chromium.connect_over_cdp(cdp_url, timeout=30000)
+                    
+                    # Usa o primeiro contexto disponível ou cria um
+                    if self.browser.contexts:
+                        self.context = self.browser.contexts[0]
+                    else:
+                        self.context = await self.browser.new_context()
+                    
+                    # A página será definida posteriormente via set_active_page ou pega a primeira
+                    if self.context.pages:
+                        self.page = self.context.pages[0]
+                    else:
+                        self.page = await self.context.new_page()
+                        
+                    self.logger.info("Conectado ao navegador com sucesso!")
+                    return
+                except Exception as e:
+                    self.logger.error(f"Falha ao conectar via CDP: {e}")
+                    raise
+
+            # MODO 2: Lançar novo navegador
+            self.logger.info(f"DEBUG: Iniciando browser {self.browser_type} (headless={self.headless})")
+            
+            launch_args = {
+                "headless": bool(self.headless)
+            }
+            
+            if self.executable_path:
+                launch_args["executable_path"] = self.executable_path
+                self.logger.info(f"Usando executável customizado: {self.executable_path}")
+
+            if self.browser_type == "firefox":
+                self.browser = await self.playwright.firefox.launch(**launch_args)
+            elif self.browser_type == "webkit":
+                self.browser = await self.playwright.webkit.launch(**launch_args)
+            else:
+                # Default to chromium
+                if self.browser_type == "chrome":
+                    launch_args["channel"] = "chrome"
+                elif self.browser_type == "edge":
+                    launch_args["channel"] = "msedge"
+                # Se for "chromium" ou "custom", não precisa de channel se executable_path for passado
+                
+                self.browser = await self.playwright.chromium.launch(**launch_args)
+
+            self.context = await self.browser.new_context()
+            self.page = await self.context.new_page()
+            self.logger.info(f"Navegador {self.browser_type} inicializado.")
+        except Exception as e:
+            self.logger.error(f"Erro ao inicializar navegador: {e}")
+            raise
+
+    async def get_open_tabs(self) -> List[Dict[str, Any]]:
+        if not self.browser:
+            return []
+
+        contexts: List[BrowserContext] = []
+        if self.browser.contexts:
+            contexts = list(self.browser.contexts)
+        elif self.context:
+            contexts = [self.context]
+
+        pages: List[Page] = []
+        for ctx in contexts:
+            try:
+                pages.extend(list(ctx.pages))
+            except Exception:
+                continue
+
+        results: List[Dict[str, Any]] = []
+        for idx, page in enumerate(pages):
+            url: str = ""
+            title: str = ""
+            try:
+                url = page.url or ""
+            except Exception:
+                url = ""
+            try:
+                title = await page.title()
+            except Exception:
+                title = ""
+
+            results.append({"index": idx, "title": title or "(sem título)", "url": url or ""})
+
+        return results
+
+    async def set_active_page(self, tab_index: int) -> None:
+        if not self.browser:
+            raise RuntimeError("Browser não inicializado.")
+
+        contexts: List[BrowserContext] = []
+        if self.browser.contexts:
+            contexts = list(self.browser.contexts)
+        elif self.context:
+            contexts = [self.context]
+
+        pages: List[Page] = []
+        for ctx in contexts:
+            pages.extend(list(ctx.pages))
+
+        if tab_index < 0 or tab_index >= len(pages):
+            raise IndexError("Índice de aba inválido.")
+
+        self.page = pages[tab_index]
+        self.context = self.page.context
+
+    async def close_browser(self):
+        """Fecha o navegador de forma segura."""
+        # Se estiver em modo CDP (navegador existente), apenas desconecta
+        if self.remote_debugging_port:
+            try:
+                if self.browser:
+                    await self.browser.close() # No modo CDP, isso apenas desconecta
+                if self.playwright:
+                    await self.playwright.stop()
+                self.logger.info("Desconectado do navegador (sessão mantida).")
+            except Exception as e:
+                self.logger.error(f"Erro ao desconectar: {e}")
+            return
+
+        # Modo Automático (Headless/Novo) - Fecha tudo
+        if self.page:
+            try:
+                await self.page.close()
+            except: pass
+        if self.context:
+            try:
+                await self.context.close()
+            except: pass
+        if self.browser:
+            try:
+                await self.browser.close()
+            except: pass
+        if self.playwright:
+            try:
+                await self.playwright.stop()
+            except: pass
+        self.logger.info("Navegador fechado.")
+
+    async def login(self) -> bool:
+        """Realiza login na conta Vinted."""
+        try:
+            if await self._check_stop(): return False
+
+            # Se estivermos conectados a um browser existente, verificamos a URL atual
+            if self.remote_debugging_port and self.page:
+                self.logger.info(f"Modo remoto: Verificando página atual: {self.page.url}")
+                if "vinted" in self.page.url and ("/member/" in self.page.url or "/items" in self.page.url):
+                    self.logger.info("Já estamos na página de membro/items. Assumindo logado.")
+                    return True
+
+            # Verifica se já estamos logados (sessão restaurada)
+            self.logger.info("Verificando estado da sessão...")
+            await self.page.goto("https://www.vinted.fr/", wait_until="networkidle")
+            
+            # Aceitar cookies
+            try:
+                onetrust_btn = await self.page.query_selector("button#onetrust-accept-btn-handler")
+                if onetrust_btn:
+                    await onetrust_btn.click()
+            except:
+                pass
+                
+            # Verifica elemento que só existe logado
+            # O user-menu-button existe deslogado, mas o conteúdo muda. 
+            # Uma forma melhor é tentar acessar /member/general e ver se redireciona para login
+            
+            await self.page.goto("https://www.vinted.fr/member/general", wait_until="domcontentloaded")
+            if "/login" not in self.page.url:
+                self.logger.info("Sessão válida encontrada! Login pulado.")
+                return True
+            
+            self.logger.info("Sessão expirada ou inexistente. Realizando login completo...")
+            
+            # Se chegou aqui, precisa logar
+            await self.page.goto("https://www.vinted.fr/login", wait_until="domcontentloaded")
+            
+            if await self._check_stop(): return False
+
+            # Preenche credenciais
+            self.logger.info("Preenchendo credenciais...")
+            await self.page.fill("input[name='email']", self.email)
+            await self.page.wait_for_timeout(300)
+            await self.page.fill("input[name='password']", self.password)
+            await self.page.wait_for_timeout(300)
+            
+            await self.page.click("button[type='submit']")
+            
+            # Aguarda redirecionamento ou erro
+            try:
+                await self.page.wait_for_url("**/member/**", wait_until="networkidle", timeout=15000)
+                self.logger.info("Login realizado com sucesso!")
+                
+                # Salva a sessão criptografada
+                storage = await self.context.storage_state()
+                self.session_manager.save_session(storage)
+                
+                return True
+            except Exception:
+                # Tenta verificar se houve erro de login visível
+                error_msg = await self.page.query_selector("div[role='alert']")
+                if error_msg:
+                    text = await error_msg.text_content()
+                    self.logger.error(f"Erro de login: {text}")
+                else:
+                    self.logger.error("Timeout ou falha no login.")
+                return False
+
+        except Exception as e:
+            self.logger.error(f"Exceção durante login: {e}")
+            return False
+
+    async def fetch_items(self, limit: int = 10) -> List[VintedItem]:
+        """Busca os itens do usuário."""
+        try:
+            if await self._check_stop(): return []
+            
+            self.logger.info(f"Buscando últimos {limit} itens...")
+            await self.page.goto("https://www.vinted.fr/member/general", wait_until="networkidle")
+            
+            # Scroll simples
+            for _ in range(3):
+                if await self._check_stop(): return []
+                await self.page.evaluate("window.scrollBy(0, window.innerHeight)")
+                await self.page.wait_for_timeout(500)
+            
+            # Extração via JS
+            items_data = await self.page.evaluate("""
+                () => {
+                    const items = document.querySelectorAll('[data-item-id]');
+                    return Array.from(items).map(item => ({
+                        itemId: item.getAttribute('data-item-id'),
+                        title: item.querySelector('h2')?.textContent || '',
+                        price: item.querySelector('[data-price]')?.textContent || '',
+                        url: item.querySelector('a')?.href || ''
+                    }));
+                }
+            """)
+            
+            self.items = []
+            for data in items_data[:limit]:
+                try:
+                    price_text = data['price'].replace('€', '').strip()
+                    price = float(price_text.replace(',', '.'))
+                    
+                    item = VintedItem(
+                        item_id=data['itemId'],
+                        title=data['title'],
+                        current_price=price,
+                        url=data['url'],
+                        new_price=round(price - self.price_decrease, 2)
+                    )
+                    self.items.append(item)
+                    self.logger.info(f"Item encontrado: {item.title} (€{item.current_price})")
+                except Exception as e:
+                    self.logger.warning(f"Erro ao parsear item {data.get('title')}: {e}")
+            
+            return self.items
+            
+        except Exception as e:
+            self.logger.error(f"Erro ao buscar itens: {e}")
+            return []
+
+    async def update_item_price(self, item: VintedItem) -> bool:
+        """Atualiza o preço de um único item."""
+        try:
+            self.logger.info(f"Processando: {item.title}...")
+            
+            # Navega direto para edição
+            await self.page.goto(f"https://www.vinted.fr/items/{item.item_id}/edit", wait_until="networkidle")
+            
+            try:
+                await self.page.wait_for_selector("input[id='price']", timeout=5000)
+            except:
+                self.logger.warning(f"Não foi possível editar {item.title}. Talvez já vendido?")
+                return False
+
+            price_input = await self.page.query_selector("input[id='price']")
+            await price_input.click()
+            await price_input.fill(str(item.new_price))
+            
+            self.logger.info(f"Alterando preço: €{item.current_price} -> €{item.new_price}")
+            
+            # Submit
+            await self.page.click("button:has-text('Valider')")
+            await self.page.wait_for_url("**/member/**", wait_until="networkidle")
+            
+            self.results['success'].append({
+                'title': item.title,
+                'old': item.current_price,
+                'new': item.new_price
+            })
+            self.logger.info(f"✓ Sucesso: {item.title}")
+            return True
+
+        except Exception as e:
+            self.logger.error(f"✗ Falha em {item.title}: {e}")
+            self.results['failed'].append({'title': item.title, 'error': str(e)})
+            return False
+
+    async def run(self, limit: int):
+        """Fluxo principal de execução."""
+        try:
+            await self.init_browser()
+            if not await self.login():
+                return
+            
+            items = await self.fetch_items(limit)
+            if not items:
+                self.logger.warning("Nenhum item encontrado.")
+                return
+
+            total = len(items)
+            for i, item in enumerate(items, 1):
+                if await self._check_stop(): break
+                
+                self.logger.info(f"--- Item {i}/{total} ---")
+                await self.update_item_price(item)
+                
+                # Delay anti-bot
+                if i < total:
+                    await self.page.wait_for_timeout(2000)
+            
+            self.save_results()
+            
+        except Exception as e:
+            self.logger.error(f"Erro crítico no processo: {e}")
+        finally:
+            await self.close_browser()
+            self.logger.info("Processo finalizado.")
+
+    def save_results(self):
+        """Salva resultados em JSON."""
+        filename = f"results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        try:
+            with open(filename, 'w', encoding='utf-8') as f:
+                json.dump(self.results, f, indent=2, ensure_ascii=False)
+            self.logger.info(f"Relatório salvo em {filename}")
+        except Exception as e:
+            self.logger.error(f"Erro ao salvar relatório: {e}")
