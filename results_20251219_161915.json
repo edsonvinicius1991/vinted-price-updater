@@ -1,0 +1,60 @@
+{
+  "success": [
+    {
+      "title": "Item 7785779372",
+      "old": 19.58,
+      "new": 19.48
+    },
+    {
+      "title": "Item 7785515511",
+      "old": 18.62,
+      "new": 18.52
+    },
+    {
+      "title": "Item 7785459334",
+      "old": 18.67,
+      "new": 18.57
+    },
+    {
+      "title": "Item 7784269132",
+      "old": 49.77,
+      "new": 49.67
+    }
+  ],
+  "failed": [],
+  "skipped": [],
+  "audit": [
+    {
+      "timestamp": "2025-12-19T19:17:37Z",
+      "user": "remote",
+      "item_id": "7785779372",
+      "title": "Item 7785779372",
+      "old": 19.58,
+      "new": 19.48
+    },
+    {
+      "timestamp": "2025-12-19T19:18:10Z",
+      "user": "remote",
+      "item_id": "7785515511",
+      "title": "Item 7785515511",
+      "old": 18.62,
+      "new": 18.52
+    },
+    {
+      "timestamp": "2025-12-19T19:18:42Z",
+      "user": "remote",
+      "item_id": "7785459334",
+      "title": "Item 7785459334",
+      "old": 18.67,
+      "new": 18.57
+    },
+    {
+      "timestamp": "2025-12-19T19:19:15Z",
+      "user": "remote",
+      "item_id": "7784269132",
+      "title": "Item 7784269132",
+      "old": 49.77,
+      "new": 49.67
+    }
+  ]
+}

@@ -1805,3 +1805,60 @@ Call log:
 16:03:55 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
 16:06:12 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
 16:06:19 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+16:09:18 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+16:10:31 - INFO - Conectando a navegador existente em http://localhost:9222...
+16:10:33 - INFO - Conectado ao navegador com sucesso!
+16:10:33 - INFO - Desconectado do navegador (sessão mantida).
+16:10:33 - INFO - 1 abas encontradas (porta 9222).
+16:12:14 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+16:12:44 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+16:13:37 - WARNING - Nenhuma aba encontrada. Verifique se o navegador foi iniciado com remote debugging.
+16:15:16 - INFO - Conectando a navegador existente em http://localhost:9222...
+16:15:18 - INFO - Conectado ao navegador com sucesso!
+16:15:18 - INFO - Desconectado do navegador (sessão mantida).
+16:15:18 - INFO - 2 abas encontradas (porta 9222).
+16:16:26 - INFO - Conectando a navegador existente em http://localhost:9222...
+16:16:28 - INFO - Conectado ao navegador com sucesso!
+16:16:28 - INFO - Desconectado do navegador (sessão mantida).
+16:16:28 - INFO - 1 abas encontradas (porta 9222).
+16:16:55 - INFO - Iniciando em modo remoto na porta 9222
+16:16:55 - ERROR - Já existe uma execução em andamento (lock ativo). Finalize a outra execução e tente novamente.
+16:16:55 - INFO - Desconectado do navegador (sessão mantida).
+16:16:55 - INFO - Processo finalizado.
+16:17:03 - INFO - Iniciando em modo remoto na porta 9222
+16:17:04 - INFO - Conectando a navegador existente em http://localhost:9222...
+16:17:06 - INFO - Conectado ao navegador com sucesso!
+16:17:06 - INFO - Aba ativa selecionada: https://www.vinted.fr/member/203661766
+16:17:06 - INFO - Itens encontrados no perfil atual: 8
+16:17:06 - INFO - Intervalo selecionado: 5..8 (4 itens)
+16:17:06 - INFO - --- Item 1/4 ---
+16:17:06 - INFO - Processando: Item 7785779372...
+16:17:33 - INFO - Alterando preço: €19.58 -> €19.48
+16:17:33 - INFO - [CONFIRM] Aguardando redirecionamento para página de perfil...
+16:17:37 - INFO - [CONFIRM] Redirecionamento detectado para perfil: https://www.vinted.fr/member/203661766
+16:17:37 - INFO - [CONFIRM] Sucesso confirmado por redirecionamento para perfil (Item 7785779372)
+16:17:37 - INFO - ✓ Salvo com sucesso: Item 7785779372
+16:17:39 - INFO - --- Item 2/4 ---
+16:17:39 - INFO - Processando: Item 7785515511...
+16:18:06 - INFO - Alterando preço: €18.62 -> €18.52
+16:18:06 - INFO - [CONFIRM] Aguardando redirecionamento para página de perfil...
+16:18:10 - INFO - [CONFIRM] Redirecionamento detectado para perfil: https://www.vinted.fr/member/203661766
+16:18:10 - INFO - [CONFIRM] Sucesso confirmado por redirecionamento para perfil (Item 7785515511)
+16:18:10 - INFO - ✓ Salvo com sucesso: Item 7785515511
+16:18:12 - INFO - --- Item 3/4 ---
+16:18:12 - INFO - Processando: Item 7785459334...
+16:18:38 - INFO - Alterando preço: €18.67 -> €18.57
+16:18:38 - INFO - [CONFIRM] Aguardando redirecionamento para página de perfil...
+16:18:42 - INFO - [CONFIRM] Redirecionamento detectado para perfil: https://www.vinted.fr/member/203661766
+16:18:42 - INFO - [CONFIRM] Sucesso confirmado por redirecionamento para perfil (Item 7785459334)
+16:18:42 - INFO - ✓ Salvo com sucesso: Item 7785459334
+16:18:44 - INFO - --- Item 4/4 ---
+16:18:44 - INFO - Processando: Item 7784269132...
+16:19:11 - INFO - Alterando preço: €49.77 -> €49.67
+16:19:11 - INFO - [CONFIRM] Aguardando redirecionamento para página de perfil...
+16:19:14 - INFO - [CONFIRM] Redirecionamento detectado para perfil: https://www.vinted.fr/member/203661766
+16:19:15 - INFO - [CONFIRM] Sucesso confirmado por redirecionamento para perfil (Item 7784269132)
+16:19:15 - INFO - ✓ Salvo com sucesso: Item 7784269132
+16:19:15 - INFO - Relatório salvo em results_20251219_161915.json
+16:19:15 - INFO - Desconectado do navegador (sessão mantida).
+16:19:15 - INFO - Processo finalizado.

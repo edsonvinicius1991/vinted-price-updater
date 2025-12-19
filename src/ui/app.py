@@ -9,6 +9,7 @@ import urllib.error
 from tkinter import messagebox
 from src.core.updater import VintedPriceUpdater
 from src.utils.logger import setup_logger
+from src.utils.launcher import BrowserLauncher
 
 class VintedApp(ctk.CTk):
     def __init__(self):
@@ -16,7 +17,7 @@ class VintedApp(ctk.CTk):
 
         # Configurações da Janela
         self.title("Vinted Price Updater")
-        self.geometry("800x600")
+        self.geometry("560x600")
         ctk.set_appearance_mode("Dark")
         ctk.set_default_color_theme("blue")
 
@@ -62,29 +63,40 @@ class VintedApp(ctk.CTk):
         self.entry_port.insert(0, "9222")
         self.entry_port.grid(row=0, column=1, padx=5, sticky="w")
 
-        # Botão Buscar Abas
+        # Seleção de Abas (Com botão de busca ao lado)
+        ctk.CTkLabel(self.grid_connect, text="Selecione a aba do Vinted:").grid(row=1, column=0, columnspan=4, padx=5, pady=(10,0), sticky="w")
+        
         self.btn_scan = ctk.CTkButton(
             self.grid_connect, 
-            text="🔍 Buscar Abas Ativas", 
+            text="🔍 Buscar", 
             command=self._scan_tabs,
-            width=160
+            width=80
         )
-        self.btn_scan.grid(row=0, column=2, padx=10, sticky="w")
+        self.btn_scan.grid(row=2, column=0, padx=(5, 5), pady=(5,0), sticky="w")
 
-        # Seleção de Abas
-        ctk.CTkLabel(self.grid_connect, text="Selecione a aba do Vinted:").grid(row=1, column=0, columnspan=3, padx=5, pady=(10,0), sticky="w")
         self.combo_tabs = ctk.CTkComboBox(
             self.grid_connect, 
-            width=400, 
+            width=300, 
             values=["(Aguardando busca...)"]
         )
         self.combo_tabs.set("(Aguardando busca...)")
-        self.combo_tabs.grid(row=2, column=0, columnspan=4, padx=5, pady=(5,0), sticky="ew")
+        self.combo_tabs.grid(row=2, column=1, columnspan=3, padx=(0, 5), pady=(5,0), sticky="ew")
+
+        # Botão Lançar Navegador (Linha separada ou canto)
+        self.btn_launch = ctk.CTkButton(
+            self.grid_connect, 
+            text="🚀 Abrir Navegador (Debug)", 
+            command=self._open_launch_modal,
+            width=180,
+            fg_color="#3B8ED0", 
+            hover_color="#36719F"
+        )
+        self.btn_launch.grid(row=0, column=2, columnspan=2, padx=10, sticky="e")
 
         # Aviso sobre navegadores
         self.lbl_browser_hint = ctk.CTkLabel(
             self.grid_connect,
-            text="ℹ️ Certifique-se de usar Chrome, Edge ou Chromium com --remote-debugging-port",
+            text="ℹ️ Dica: Use 'Abrir Navegador' se o seu Chrome/Edge não aparecer na busca.",
             text_color="gray",
             font=ctk.CTkFont(size=11)
         )
@@ -183,6 +195,52 @@ class VintedApp(ctk.CTk):
         self.combo_browser = ctk.CTkComboBox(self, values=["Chromium"]) # Dummy hidden
         self.entry_custom_path = ctk.CTkEntry(self) # Dummy hidden
 
+
+    def _open_launch_modal(self):
+        """Abre modal para lançar navegador."""
+        browsers = BrowserLauncher.get_installed_browsers()
+        
+        modal = ctk.CTkToplevel(self)
+        modal.title("Abrir Navegador em Modo Debug")
+        modal.geometry("450x300")
+        modal.transient(self) # Fica sempre acima da janela principal
+        modal.grab_set() # Foco no modal
+        
+        ctk.CTkLabel(modal, text="Escolha um navegador para abrir:", font=ctk.CTkFont(size=14, weight="bold")).pack(pady=15)
+        
+        if not browsers:
+            ctk.CTkLabel(modal, text="Nenhum navegador compatível detectado automaticamente.", text_color="red").pack(pady=5)
+            ctk.CTkLabel(modal, text="Instale Chrome, Edge ou Brave.").pack()
+            return
+
+        frame_list = ctk.CTkFrame(modal)
+        frame_list.pack(fill="both", expand=True, padx=20, pady=5)
+        
+        self.var_browser_choice = ctk.StringVar(value=list(browsers.keys())[0])
+        
+        for name in browsers.keys():
+            ctk.CTkRadioButton(frame_list, text=name, variable=self.var_browser_choice, value=name).pack(anchor="w", padx=10, pady=5)
+            
+        self.var_use_temp = ctk.BooleanVar(value=True)
+        ctk.CTkCheckBox(modal, text="Usar Perfil Temporário (Recomendado)", variable=self.var_use_temp).pack(pady=10)
+        ctk.CTkLabel(modal, text="Se desmarcar, feche todas as janelas desse navegador antes de abrir.", font=ctk.CTkFont(size=10), text_color="gray").pack()
+
+        def launch():
+            name = self.var_browser_choice.get()
+            path = browsers[name]
+            use_temp = self.var_use_temp.get()
+            port = 9222
+            
+            try:
+                BrowserLauncher.launch_browser(name, path, port, use_temp)
+                self.entry_port.delete(0, "end")
+                self.entry_port.insert(0, str(port))
+                messagebox.showinfo("Sucesso", f"{name} aberto na porta {port}.\n\nAgora faça login (se necessário) e clique em 'Buscar Abas'.")
+                modal.destroy()
+            except Exception as e:
+                messagebox.showerror("Erro", f"Erro ao abrir {name}: {e}")
+
+        ctk.CTkButton(modal, text="Abrir Navegador", command=launch, fg_color="green", hover_color="darkgreen").pack(pady=15)
 
     def _on_mode_change(self):
         """Alterna visibilidade de opções baseada no modo."""
