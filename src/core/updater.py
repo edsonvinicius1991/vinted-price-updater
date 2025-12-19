@@ -427,119 +427,22 @@ class VintedPriceUpdater:
             return []
 
     async def update_item_price(self, item: VintedItem) -> bool:
-        """Atualiza o preço de um único item."""
         try:
             self.logger.info(f"Processando: {item.title}...")
-
             if not self.page:
                 return False
 
-            await self.page.goto(item.url, wait_until="domcontentloaded")
+            edit_url = f"https://www.vinted.fr/items/{item.item_id}/edit"
+            await self.page.goto(edit_url, wait_until="domcontentloaded")
 
-            try:
-                edit_locator = self.page.locator('[data-testid="item-edit-button"]').filter(has_text="Modifier l'annonce")
-                count_main = await edit_locator.count()
-                if count_main > 1:
-                    self.logger.warning(f"Mais de um botão encontrado (main frame): {count_main}")
-
-                target = edit_locator.first
-                found_in_frame = "main"
-
-                if count_main <= 0:
-                    for frame in self.page.frames:
-                        frame_locator = frame.locator('[data-testid="item-edit-button"]').filter(has_text="Modifier l'annonce")
-                        frame_count = await frame_locator.count()
-                        if frame_count > 0:
-                            if frame_count > 1:
-                                self.logger.warning(f"Mais de um botão encontrado (frame): {frame_count} ({frame.url})")
-                            target = frame_locator.first
-                            found_in_frame = frame.url or "frame"
-                            break
-
-                await target.wait_for(state="visible", timeout=10000)
-                try:
-                    enabled = await target.is_enabled()
-                    if not enabled:
-                        self.logger.warning(f"Botão de editar desabilitado ({found_in_frame}).")
-                        return False
-                except Exception:
-                    pass
-
-                try:
-                    await target.scroll_into_view_if_needed(timeout=5000)
-                except Exception:
-                    pass
-
-                await target.click(timeout=10000)
-            except Exception:
-                try:
-                    diag_locator = self.page.locator('[data-testid="item-edit-button"]')
-                    diag_count = await diag_locator.count()
-                    self.logger.warning(f"Falha ao clicar no botão editar. count={diag_count} url={self.page.url}")
-                    if diag_count > 0:
-                        el = diag_locator.first
-                        try:
-                            visible = await el.is_visible()
-                            enabled = await el.is_enabled()
-                            self.logger.warning(f"Estado botão: visible={visible} enabled={enabled}")
-                        except Exception:
-                            pass
-
-                        try:
-                            bbox = await el.bounding_box()
-                            self.logger.warning(f"BoundingBox botão: {bbox}")
-                        except Exception:
-                            bbox = None
-
-                        try:
-                            style = await el.evaluate(
-                                "el => ({"
-                                "display: getComputedStyle(el).display,"
-                                "visibility: getComputedStyle(el).visibility,"
-                                "opacity: getComputedStyle(el).opacity,"
-                                "pointerEvents: getComputedStyle(el).pointerEvents"
-                                "})"
-                            )
-                            self.logger.warning(f"ComputedStyle botão: {style}")
-                        except Exception:
-                            pass
-
-                        if bbox and bbox.get("width") and bbox.get("height"):
-                            try:
-                                overlay = await self.page.evaluate(
-                                    """({selector, x, y}) => {
-                                        const el = document.querySelector(selector);
-                                        if (!el) return { ok: false, reason: "no-element" };
-                                        const top = document.elementFromPoint(x, y);
-                                        return {
-                                          ok: true,
-                                          topTag: top?.tagName || null,
-                                          topTestId: top?.getAttribute?.("data-testid") || null,
-                                          topClasses: top?.className || null,
-                                          isTopTargetOrChild: top === el || el.contains(top),
-                                        };
-                                    }""",
-                                    {
-                                        "selector": '[data-testid="item-edit-button"]',
-                                        "x": bbox["x"] + (bbox["width"] / 2),
-                                        "y": bbox["y"] + (bbox["height"] / 2),
-                                    },
-                                )
-                                self.logger.warning(f"Overlay check: {overlay}")
-                            except Exception:
-                                pass
-                except Exception:
-                    pass
-
-                await self.page.goto(f"https://www.vinted.fr/items/{item.item_id}/edit", wait_until="domcontentloaded")
-
-            try:
-                await self.page.wait_for_selector("input#price", timeout=15000)
-            except Exception:
-                self.logger.warning(f"Não foi possível abrir edição de {item.title}.")
+            if "/login" in (self.page.url or ""):
+                self.logger.error(f"Sem permissão para editar (redirecionado para login): {item.title}")
                 return False
 
-            current_price_str = await self.page.input_value("input#price")
+            price_input = self.page.locator("input#price")
+            await price_input.wait_for(state="visible", timeout=15000)
+
+            current_price_str = await price_input.input_value()
             clean_price = (current_price_str or "").replace("€", "").replace(",", ".").strip()
             try:
                 current_price = float(clean_price)
@@ -549,29 +452,42 @@ class VintedPriceUpdater:
 
             new_price = round(current_price - float(self.price_decrease), 2)
             if new_price <= 0:
-                self.logger.warning(f"Novo preço inválido para {item.title}: {new_price}")
+                self.logger.warning(f"Novo preço inválido: {new_price}")
                 return False
 
             formatted_price = f"{new_price:.2f}".replace(".", ",")
-            await self.page.fill("input#price", formatted_price)
+
+            await price_input.click()
+            await price_input.fill("")
+            await price_input.type(formatted_price, delay=50)
+            await price_input.press("Tab")
 
             self.logger.info(f"Alterando preço: €{current_price} -> €{new_price}")
 
             validate_button = self.page.get_by_role("button", name="Valider")
-            await validate_button.click()
-            await self.page.wait_for_timeout(1200)
-            
-            self.results['success'].append({
-                'title': item.title,
-                'old': current_price,
-                'new': new_price
-            })
-            self.logger.info(f"✓ Sucesso: {item.title}")
-            return True
+            await validate_button.wait_for(state="visible", timeout=15000)
+            deadline = asyncio.get_running_loop().time() + 15.0
+            while True:
+                if await validate_button.is_enabled():
+                    break
+                if asyncio.get_running_loop().time() >= deadline:
+                    self.logger.error('Botão "Valider" permaneceu desabilitado após atualizar o preço.')
+                    return False
+                await self.page.wait_for_timeout(200)
+            await validate_button.click(timeout=15000)
 
+            try:
+                await self.page.wait_for_url(f"**/items/{item.item_id}*", timeout=15000)
+                self.logger.info(f"✓ Salvo com sucesso: {item.title}")
+            except Exception:
+                self.logger.error(f"✗ Timeout ao esperar confirmação de salvamento para {item.title}")
+                return False
+
+            self.results["success"].append({"title": item.title, "old": current_price, "new": new_price})
+            return True
         except Exception as e:
-            self.logger.exception(f"✗ Falha em {item.title}")
-            self.results['failed'].append({'title': item.title, 'error': str(e)})
+            self.logger.exception(f"✗ Falha crítica em {item.title}")
+            self.results["failed"].append({"title": item.title, "error": str(e)})
             return False
 
     async def run(self, limit: int):

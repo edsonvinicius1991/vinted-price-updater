@@ -1,0 +1,18 @@
+{
+  "success": [],
+  "failed": [
+    {
+      "title": "Item 7786814295",
+      "error": "Locator.wait_for: state: expected one of (attached|detached|visible|hidden)"
+    },
+    {
+      "title": "Item 7785779372",
+      "error": "Locator.wait_for: state: expected one of (attached|detached|visible|hidden)"
+    },
+    {
+      "title": "Item 7785515511",
+      "error": "Locator.wait_for: state: expected one of (attached|detached|visible|hidden)"
+    }
+  ],
+  "skipped": []
+}
